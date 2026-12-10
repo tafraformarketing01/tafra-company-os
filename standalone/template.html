@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11131f">
+<title>TAFRA Company OS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2311131f'/%3E%3Cpath d='M16 44 L30 20 L36 32 L42 24 L50 44 Z' fill='%23ff5a1f'/%3E%3Ccircle cx='44' cy='18' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#11131f;--ink3:#2a2e44;--paper:#f6f5f1;--line:#e6e3dc;--brand:#ff5a1f;--brand-d:#e2480f;--brand-s:#fff0e9;--muted:#64748b;--muted2:#94a3b8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--paper);color:var(--ink);font-feature-settings:"tnum";-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.app{display:flex;min-height:100vh}
+aside{width:256px;flex-shrink:0;background:var(--ink);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:20px}
+.brand b{display:block;line-height:1}.brand small{color:#ffffff80;font-size:11px}
+nav{flex:1;overflow-y:auto;padding:0 12px 16px}
+.ng{margin-top:18px}.ng p{margin:0 0 4px;padding:0 12px;font-size:11px;font-weight:600;color:#ffffff59}
+.nl{display:flex;align-items:center;gap:12px;border-radius:12px;padding:8px 12px;font-size:14px;color:#ffffff99;margin-bottom:2px}
+.nl:hover{background:#ffffff0d;color:#fff}.nl.on{background:#ffffff1a;color:#fff;font-weight:600}
+.nl span{width:20px;text-align:center}
+.side-foot{border-top:1px solid #ffffff1a;padding:14px 16px;font-size:12px;color:#ffffff80}
+main{flex:1;min-width:0;padding:32px}
+.mobile-top{display:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:8px 16px;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--paper)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-p{background:var(--brand);border-color:var(--brand);color:#fff}.btn-p:hover{background:var(--brand-d)}
+.btn-d{color:#b91c1c;border-color:#fecaca}.btn-d:hover{background:#fef2f2}
+.input{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:14px}
+.input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px #ff5a1f33}
+.input[aria-invalid=true]{border-color:#ef4444}
+label.l{display:block;margin-bottom:4px;font-size:12px;font-weight:600;color:#475569}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.span2{grid-column:span 2}
+.kpi{padding:20px}.kpi p{margin:0;font-size:12px;font-weight:600;color:var(--muted)}.kpi .v{margin-top:8px;font-size:24px;font-weight:700}.kpi .h{margin-top:4px;font-size:12px;color:var(--muted2)}
+.good{color:#059669}.bad{color:#dc2626}.br{color:var(--brand)}
+.sec{padding:20px}.sec-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sec-h a{font-size:12px;font-weight:600;color:var(--brand)}
+.badge{display:inline-flex;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-slate{background:#f1f5f9;color:#334155}.c-blue{background:#eff6ff;color:#1d4ed8}.c-indigo{background:#eef2ff;color:#4338ca}.c-green{background:#ecfdf5;color:#047857}.c-teal{background:#f0fdfa;color:#0f766e}.c-amber{background:#fffbeb;color:#92400e}.c-orange{background:#fff7ed;color:#c2410c}.c-red{background:#fef2f2;color:#b91c1c}
+.d-slate{background:#94a3b8}.d-blue{background:#3b82f6}.d-indigo{background:#6366f1}.d-green{background:#10b981}.d-teal{background:#14b8a6}.d-amber{background:#f59e0b}.d-orange{background:#f97316}.d-red{background:#ef4444}
+table{width:100%;border-collapse:collapse}
+th{white-space:nowrap;padding:12px 16px;text-align:start;font-size:12px;font-weight:600;color:var(--muted);background:#f6f5f199;border-bottom:1px solid var(--line)}
+td{white-space:nowrap;padding:12px 16px;font-size:14px;border-bottom:1px solid var(--line)}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f6f5f199}
+tfoot td{font-weight:600;background:#f6f5f199}
+.tw{overflow-x:auto}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}.list{list-style:none;margin:0;padding:0}
+.sub{font-size:12px;color:var(--muted2)}
+.empty{padding:32px;text-align:center;font-size:14px;color:var(--muted2)}
+.hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.ico{display:grid;place-items:center;width:44px;height:44px;border-radius:16px;background:#fff;border:1px solid var(--line);font-size:20px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:20px}
+.seg{margin-inline-start:auto;display:flex;border:1px solid var(--line);background:#fff;border-radius:12px;padding:4px}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}.seg button.on{background:var(--ink);color:#fff}
+.kb{position:relative;display:flex;gap:16px;overflow-x:auto;padding-bottom:16px}
+.col{width:288px;flex-shrink:0;background:#eeece6;border-radius:16px;padding:8px;display:flex;flex-direction:column;transition:.15s}.col.over{background:var(--brand-s)}
+.col header{display:flex;justify-content:space-between;align-items:center;padding:8px}
+.col header b{display:flex;align-items:center;gap:8px;font-size:14px}.dot{width:8px;height:8px;border-radius:50%}
+.cards{display:flex;flex-direction:column;gap:8px;min-height:96px}
+.kc{position:relative;background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 2px #0000000d;border:1px solid var(--line);cursor:pointer}
+.kc:hover{border-color:#ff5a1f66}.kc p{margin:0;font-size:14px;font-weight:600}
+.kc .m{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.kc select{margin-top:8px;display:none}
+.modal{position:fixed;inset:0;z-index:50;background:#00000066;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:#fff;border-radius:24px;padding:24px;width:100%;max-width:672px;max-height:92vh;overflow-y:auto;box-shadow:0 25px 50px -12px #00000040}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:16px}.fg .wide{grid-column:span 2}
+.err{margin-top:4px;font-size:12px;color:#dc2626}
+.toast{position:fixed;inset-inline:0;bottom:24px;margin:auto;width:fit-content;background:var(--ink);color:#fff;border-radius:12px;padding:8px 16px;font-size:14px;z-index:60}
+.bars{display:flex;align-items:flex-end;gap:12px;height:204px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bars .bb{display:flex;align-items:flex-end;justify-content:center;gap:4px;width:100%;height:180px}
+.bars .bb div{width:100%;max-width:24px;border-radius:6px 6px 0 0}
+.bars small{font-size:11px;color:var(--muted)}
+.legend{display:flex;gap:16px;font-size:12px;margin-bottom:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
+.hb li{display:block;border:0;padding:0;margin-bottom:12px}.hb .r{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.track{height:8px;border-radius:99px;background:var(--paper)}.track div{height:8px;border-radius:99px;background:var(--brand)}
+.prog{display:flex;align-items:center;gap:8px}.prog .track{width:80px;height:6px}.prog .track div{height:6px}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:14px}
+.chip{border:0;border-radius:99px;background:var(--brand-s);color:var(--brand);padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.note{font-size:12px;color:var(--muted);margin-top:16px}
+.banner{background:var(--brand-s);border:1px solid #ffd3c0;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:20px}
+@media (max-width:1100px){.g5{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
+@media (max-width:1023px){
+ aside{position:fixed;inset-block:0;inset-inline-start:0;z-index:40;display:none}aside.open{display:flex}
+ .mobile-top{display:flex;position:sticky;top:0;z-index:30;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:12px 16px}
+ .mobile-top button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+ .app{display:block}main{padding:16px}
+ .g4,.g5,.g3{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.span2{grid-column:auto}
+ .fg{grid-template-columns:1fr}.fg .wide{grid-column:auto}
+ .kc select{display:block}.dlg{border-radius:24px 24px 0 0}.modal{align-items:flex-end;padding:0}
+ .shade{position:fixed;inset:0;background:#0006;z-index:35}
+}
+@media print{aside,.mobile-top,.tools,.btn{display:none!important}main{padding:0}}
+</style>
+</head>
+<body>
+<div class="mobile-top"><div style="display:flex;gap:8px;align-items:center"><span id="logo-m"></span><b>TAFRA OS</b></div><button id="menu" aria-label="القائمة">☰</button></div>
+<div class="app">
+  <aside id="side">
+    <div class="brand"><span id="logo"></span><div><b>TAFRA</b><small>Company OS</small></div></div>
+    <nav id="nav" aria-label="الأقسام"></nav>
+    <div class="side-foot">البيانات محفوظة على هذا الجهاز<br><a href="#/settings" style="color:var(--brand)">النسخ الاحتياطي والإعدادات ←</a></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="modal-root"></div>
+<script>
+"use strict";
+const CONFIG = __CONFIG__;
+const ENTITIES = CONFIG.ENTITIES, GROUPS = CONFIG.GROUPS, KEYS = Object.keys(ENTITIES);
+const LOGO = '<svg width="36" height="36" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#11131f"/><path d="M16 44 L30 20 L36 32 L42 24 L50 44 Z" fill="#ff5a1f"/><circle cx="44" cy="18" r="4" fill="#fff"/></svg>';
+const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const TZ = "Africa/Cairo";
+
+// ---------- utils ----------
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = new Intl.NumberFormat("ar-EG-u-nu-latn", { maximumFractionDigits: 2 });
+const iso = (s) => `⁦${s}⁩`;
+const n0 = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const money = (v) => `${iso(nf.format(n0(v)))} ج.م`;
+const num = (v) => iso(nf.format(n0(v)));
+const r2 = (v) => Math.round(v * 100) / 100;
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const thisMonth = () => today().slice(0, 7);
+const addDays = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Date.now() + d * 864e5));
+const monthShift = (m, off) => { const [y, mm] = m.split("-").map(Number); return new Date(Date.UTC(y, mm - 1 + off, 1)).toISOString().slice(0, 7); };
+function fdate(v) {
+  if (!v) return "—";
+  const s = String(v), d = new Date(s.length === 7 ? s + "-01T00:00:00Z" : s.slice(0, 10) + "T00:00:00Z");
+  if (isNaN(d)) return esc(s);
+  return d.toLocaleDateString("ar-EG-u-nu-latn", s.length === 7 ? { year: "numeric", month: "long", timeZone: "UTC" } : { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+}
+const field = (e, k) => ENTITIES[e].fields.find((f) => f.key === k);
+const optLabel = (f, v) => (v === null || v === undefined || v === "" ? "—" : (f?.options?.find((o) => o.value === v)?.label ?? v));
+const optColor = (f, v) => f?.options?.find((o) => o.value === v)?.color ?? "slate";
+const badge = (f, v) => (v ? `<span class="badge c-${optColor(f, v)}">${esc(optLabel(f, v))}</span>` : '<span class="sub">—</span>');
+
+// ---------- store (localStorage) ----------
+const STORE_KEY = "tafra_os_v1";
+let DB;
+function blankDb() { const t = {}; KEYS.forEach((k) => (t[k] = [])); return { v: 1, seq: 0, tables: t, activity: [] }; }
+function load() {
+  try { DB = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { DB = null; }
+  if (!DB || !DB.tables) { DB = blankDb(); seed(); save(); }
+  KEYS.forEach((k) => (DB.tables[k] ||= []));
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+  catch { toast("تعذر الحفظ: مساحة التخزين ممتلئة — صدّر نسخة احتياطية"); }
+}
+const rows = (k) => DB.tables[k];
+const byId = (k, id) => DB.tables[k].find((r) => r.id === id);
+const nextId = () => ++DB.seq;
+function titleOf(k, id) { const r = byId(k, id); return r ? (r[ENTITIES[k].titleField] ?? `#${id}`) : (id ? `#${id}` : "—"); }
+function log(action, k, r) {
+  DB.activity.unshift({ id: nextId(), action, entity: k, summary: `${ENTITIES[k].singular}: ${r[ENTITIES[k].titleField] ?? "#" + r.id}`, at: new Date().toISOString() });
+  DB.activity.length = Math.min(DB.activity.length, 200);
+}
+
+// ---------- validation ----------
+function validate(e, input) {
+  const out = {}, errors = {};
+  for (const f of ENTITIES[e].fields) {
+    if (f.readOnly) continue;
+    let v = input[f.key];
+    if (typeof v === "string") v = v.trim();
+    const empty = v === "" || v === null || v === undefined;
+    if (["number", "money", "percent"].includes(f.type)) {
+      const n = empty ? 0 : Number(v);
+      if (!Number.isFinite(n)) { errors[f.key] = "يجب إدخال رقم"; continue; }
+      if (f.min !== undefined && n < f.min) { errors[f.key] = `الحد الأدنى ${f.min}`; continue; }
+      if (f.max !== undefined && n > f.max) { errors[f.key] = `الحد الأقصى ${f.max}`; continue; }
+      out[f.key] = n; continue;
+    }
+    if (f.type === "boolean") { out[f.key] = !!v; continue; }
+    if (empty) { if (f.required) errors[f.key] = f.type === "relation" ? "اختر قيمة" : "حقل مطلوب"; else out[f.key] = f.default ?? null; continue; }
+    if (f.type === "relation") { const id = Number(v); if (!byId(f.relation, id)) errors[f.key] = "اختر قيمة"; else out[f.key] = id; continue; }
+    if (f.type === "select" && !f.options.some((o) => o.value === v)) { errors[f.key] = "قيمة غير مسموحة"; continue; }
+    if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { errors[f.key] = "بريد إلكتروني غير صحيح"; continue; }
+    if (f.type === "phone" && !/^[+0-9\s()-]{6,20}$/.test(v)) { errors[f.key] = "رقم هاتف غير صحيح"; continue; }
+    if (f.type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { errors[f.key] = "تاريخ غير صحيح"; continue; }
+    if (f.type === "month" && !/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) { errors[f.key] = "شهر غير صحيح"; continue; }
+    out[f.key] = f.type === "email" ? v.toLowerCase() : v;
+  }
+  // uniqueness
+  const uniq = { contracts: "number", invoices: "number" }[e];
+  if (uniq && out[uniq] && rows(e).some((r) => r[uniq] === out[uniq] && r.id !== input.id)) errors[uniq] = "هذا الرقم مسجل من قبل";
+  if (e === "payroll" && rows(e).some((r) => r.employeeId === out.employeeId && r.month === out.month && r.id !== input.id)) errors.month = "يوجد مسير لهذا الموظف في هذا الشهر";
+  return { data: out, errors };
+}
+
+// ---------- business rules ----------
+function derive(e, r) {
+  if (e === "invoices") r.total = r2(n0(r.amount) + n0(r.tax));
+  if (e === "payroll") r.net = r2(n0(r.baseSalary) + n0(r.allowances) + n0(r.commissions) + n0(r.bonuses) - n0(r.deductions));
+  if (e === "commissions") r.amount = r2((n0(r.baseAmount) * n0(r.rate)) / 100);
+  if (e === "projects" && r.status === "completed") r.progress = 100;
+}
+function invoiceStatus(cur, total, paid, due) {
+  const t = today();
+  if (cur === "cancelled") return "cancelled";
+  if (total > 0 && paid >= total - 0.005) return "paid";
+  if (paid > 0) return due && due < t ? "overdue" : "partial";
+  if (cur === "draft") return "draft";
+  if (due && due < t) return "overdue";
+  return ["paid", "partial", "overdue"].includes(cur) ? "sent" : cur;
+}
+function recalcInvoice(id) {
+  const inv = byId("invoices", id); if (!inv) return;
+  inv.paidAmount = r2(rows("payments").filter((p) => p.invoiceId === id).reduce((a, p) => a + n0(p.amount), 0));
+  inv.status = invoiceStatus(inv.status, inv.total, inv.paidAmount, inv.dueDate);
+}
+function afterSave(e, r, prev) {
+  if (e === "payments") { recalcInvoice(r.invoiceId); if (prev && prev.invoiceId !== r.invoiceId) recalcInvoice(prev.invoiceId); }
+  if (e === "invoices") recalcInvoice(r.id);
+  if (e === "contracts" && r.status === "active" && r.salesEmployeeId && prev?.status !== "active") {
+    const emp = byId("employees", r.salesEmployeeId);
+    if (emp && emp.commissionRate && !rows("commissions").some((c) => c.contractId === r.id && c.employeeId === emp.id)) {
+      const c = { id: nextId(), employeeId: emp.id, contractId: r.id, baseAmount: n0(r.value), rate: emp.commissionRate, month: (r.startDate || today()).slice(0, 7), status: "pending", notes: `عمولة تلقائية على العقد ${r.number}`, createdAt: new Date().toISOString() };
+      derive("commissions", c); rows("commissions").push(c);
+    }
+  }
+  if (e === "payroll" && r.status === "paid" && prev?.status !== "paid") {
+    rows("commissions").forEach((c) => { if (c.employeeId === r.employeeId && c.month === r.month && c.status === "approved") c.status = "paid"; });
+  }
+}
+function createRec(e, data) { const r = { id: nextId(), ...data, createdAt: new Date().toISOString() }; derive(e, r); rows(e).push(r); afterSave(e, r, null); log("create", e, r); save(); return r; }
+function updateRec(e, id, data) { const r = byId(e, id), prev = { ...r }; Object.assign(r, data); derive(e, r); afterSave(e, r, prev); log("update", e, r); save(); return r; }
+function refsTo(e, id) {
+  let n = 0;
+  for (const k of KEYS) for (const f of ENTITIES[k].fields) if (f.relation === e) n += rows(k).filter((x) => x[f.key] === id).length;
+  return n;
+}
+function deleteRec(e, id) {
+  const r = byId(e, id);
+  if (["clients", "invoices", "employees", "contracts", "projects"].includes(e) && refsTo(e, id)) return "لا يمكن الحذف لوجود سجلات مرتبطة بهذا العنصر";
+  DB.tables[e] = rows(e).filter((x) => x.id !== id);
+  if (e === "payments") recalcInvoice(r.invoiceId);
+  log("delete", e, r); save(); return null;
+}
+function generatePayroll(month) {
+  const have = new Set(rows("payroll").filter((p) => p.month === month).map((p) => p.employeeId));
+  let created = 0, skipped = 0;
+  for (const emp of rows("employees").filter((x) => x.status === "active")) {
+    if (have.has(emp.id)) { skipped++; continue; }
+    const commissions = rows("commissions").filter((c) => c.employeeId === emp.id && c.month === month && c.status === "approved").reduce((a, c) => a + c.amount, 0);
+    const r = { id: nextId(), employeeId: emp.id, month, baseSalary: emp.baseSalary, allowances: emp.allowances, commissions, bonuses: 0, deductions: 0, status: "draft", createdAt: new Date().toISOString() };
+    derive("payroll", r); rows("payroll").push(r); created++;
+  }
+  save(); return { created, skipped };
+}
+
+// ---------- demo data ----------
+function seed() {
+  let s = 42; const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => Math.floor(a + rnd() * (b - a + 1));
+  const T = DB.tables, add = (k, o) => { const r = { id: nextId(), ...o, createdAt: new Date().toISOString() }; derive(k, r); T[k].push(r); return r; };
+  const dim = (m, d) => { const x = `${m}-${String(Math.min(28, d)).padStart(2, "0")}`; return x > today() ? today() : x; };
+  const emps = [["أحمد سامي","المدير التنفيذي","management",45000,5000,0],["منة الله حسن","مديرة الحسابات","management",28000,2000,0],["كريم عادل","مسؤول مبيعات أول","sales",15000,1500,5],["سارة محمود","مسؤولة مبيعات","sales",12000,1000,5],["محمد طارق","محاسب","accounts",14000,1000,0],["يوسف إبراهيم","ميديا باير","media_buying",18000,1500,0],["نور الهدى علي","كونتنت رايتر","content",11000,800,0],["عمر خالد","جرافيك ديزاينر","design",13000,800,0],["ريم أشرف","سوشيال ميديا سبيشاليست","social",12000,800,0],["حسام وليد","مونتير / موشن جرافيك","video",14000,800,0]]
+    .map(([name, jobTitle, department, baseSalary, allowances, commissionRate], i) => add("employees", { name, jobTitle, department, baseSalary, allowances, commissionRate, phone: "010" + String(10000000 + i * 734521).slice(0, 8), hireDate: addDays(-int(120, 900)), status: "active" }));
+  const E = (i) => emps[i].id;
+  const cd = [["م. هشام فؤاد","أفورا للتطوير العقاري","real_estate"],["أ. دينا رأفت","مطاعم بيت الشام","restaurants"],["د. وائل منصور","عيادات سمايل دنتال","medical"],["أ. شريف جمال","أكاديمية المستقبل","education"],["أ. لمياء صبري","لومي فاشون","fashion"],["م. طارق عزت","ريفيرا هايتس","real_estate"],["أ. أيمن رشدي","كافيه بن وحكاية","restaurants"],["د. هالة شوقي","مركز رويال للتجميل","medical"],["أ. باسم نبيل","سوبر ماركت الخير","retail"],["أ. مروة عاطف","تكنو سوليوشنز","services"],["م. عصام فاروق","النخبة للمقاولات","real_estate"],["أ. سلمى يحيى","بيبي كير","retail"]];
+  const clients = cd.map(([name, company, industry], i) => add("clients", { name, company, industry, phone: "012" + String(20000000 + i * 913377).slice(0, 8), email: `client${i + 1}@example.com`, source: pick(["referral","ads","social","website","cold"]), status: i < 9 ? "active" : i === 9 ? "prospect" : i === 10 ? "paused" : "churned", accountManagerId: pick([E(1), E(8), E(5)]), notes: null }));
+  const C = (i) => clients[i].id;
+  const lt = ["باقة سوشيال ميديا شهرية","حملة إطلاق مشروع جديد","تصوير فيديو إعلاني","إدارة إعلانات ميتا","هوية بصرية كاملة","حملة رمضان","تصميم موقع إلكتروني","باقة محتوى + إعلانات","SEO وتحسين ظهور","تغطية فعالية"];
+  const st = ["new","contacted","meeting","proposal","negotiation","won","lost"];
+  for (let i = 0; i < 18; i++) add("leads", { title: `${pick(lt)} — ${pick(cd)[1]}`, clientId: rnd() > 0.4 ? C(int(0, 11)) : null, contactName: pick(["أ. محمد","أ. هبة","م. علي","د. رانيا","أ. خالد"]), phone: "011" + String(30000000 + i * 51113).slice(0, 8), source: pick(["referral","ads","social","website","cold"]), stage: st[i % 7], value: int(8, 120) * 1000, ownerId: i % 2 ? E(2) : E(3), expectedClose: addDays(int(-10, 45)), notes: null });
+  const contracts = [];
+  for (let i = 0; i < 10; i++) { const so = -int(10, 170); contracts.push(add("contracts", { number: `TF-${today().slice(0, 4)}-${String(i + 1).padStart(3, "0")}`, title: pick(["إدارة سوشيال ميديا","حملات إعلانية ممولة","إنتاج فيديو","هوية بصرية","باقة تسويق متكاملة"]), clientId: C(i % 9), type: pick(["retainer","retainer","project","campaign","production"]), value: int(90, 360) * 1000, startDate: addDays(so), endDate: addDays(so + int(90, 365)), status: i < 7 ? "active" : i === 7 ? "draft" : "completed", salesEmployeeId: i % 2 ? E(2) : E(3), notes: null })); }
+  contracts.filter((c) => c.status !== "draft").forEach((ct) => { const m = ct.startDate.slice(0, 7); add("commissions", { employeeId: ct.salesEmployeeId, contractId: ct.id, baseAmount: ct.value, rate: 5, month: m, status: m < thisMonth() ? "paid" : "approved", notes: `عمولة على العقد ${ct.number}` }); });
+  const pn = ["حملة إطلاق كمبوند ريفيرا","إدارة صفحات بيت الشام","تصوير منيو جديد","حملة العودة للمدارس","كوليكشن الصيف — لومي","هوية بصرية تكنو سوليوشنز","حملة سمايل دنتال","محتوى رمضان — بن وحكاية"], ps = ["in_progress","in_progress","completed","in_progress","planning","on_hold","in_progress","completed"];
+  const projects = pn.map((name, i) => add("projects", { name, clientId: C([5,1,1,3,4,9,2,6][i]), contractId: contracts[i].id, managerId: pick([E(1), E(5), E(8)]), status: ps[i], budget: int(20, 150) * 1000, startDate: addDays(-int(20, 90)), dueDate: addDays(int(-5, 60)), progress: ps[i] === "completed" ? 100 : ps[i] === "planning" ? 5 : int(20, 85), description: null }));
+  const tt = ["كتابة كابشنات الأسبوع","تصميم 6 بوستات","مونتاج ريلز","إعداد تقرير أداء الحملة","اجتماع مع العميل","تعديلات التصميم","رفع الإعلانات وضبط الاستهداف","جلسة تصوير","مراجعة خطة المحتوى","تحليل المنافسين"];
+  for (let i = 0; i < 32; i++) add("tasks", { title: pick(tt), projectId: projects[i % 8].id, assigneeId: E(pick([5,6,7,8,9,6])), priority: pick(["low","medium","medium","high","urgent"]), status: ["todo","in_progress","review","done"][i % 4], dueDate: addDays(int(-6, 20)), description: null });
+  const cs = ["idea","writing","design","review","approved","scheduled","published"];
+  for (let i = 0; i < 30; i++) { const off = int(-10, 21); add("content", { title: pick(["عرض الأسبوع","نصيحة اليوم","خلف الكواليس","آراء العملاء","إطلاق منتج","مسابقة","فيديو تعريفي","إنفوجراف"]), clientId: C(int(0, 8)), projectId: rnd() > 0.5 ? projects[int(0, 7)].id : null, platform: pick(["instagram","facebook","tiktok","linkedin","x","youtube"]), type: pick(["post","carousel","reel","story","video"]), status: off < 0 ? "published" : cs[i % 6], publishDate: addDays(off), assigneeId: E(pick([6,7,8,9])), caption: "نص مبدئي للكابشن…" }); }
+  for (let i = 0; i < 9; i++) { const budget = int(15, 120) * 1000, spent = Math.round(budget * (i < 5 ? 0.3 + rnd() * 0.6 : 1)), impressions = spent * int(6, 14), clicks = Math.round(impressions * (0.008 + rnd() * 0.02)), leadsCount = Math.round(clicks * (0.03 + rnd() * 0.05));
+    add("campaigns", { name: pick(["Lead Gen","إطلاق","Retargeting","Awareness","Messages"]) + ` — ${cd[i][1]}`, clientId: C(i), platform: pick(["meta","meta","tiktok","google","snapchat"]), objective: pick(["leads","messages","awareness","traffic","sales"]), budget, spent, startDate: addDays(-int(5, 60)), endDate: addDays(int(5, 40)), status: i < 5 ? "active" : i < 7 ? "completed" : i === 7 ? "paused" : "draft", impressions, clicks, leadsCount, conversions: Math.round(leadsCount * 0.15) }); }
+  let inv = 1;
+  for (let m = -5; m <= 0; m++) {
+    const month = monthShift(thisMonth(), m);
+    for (const ct of contracts.filter((x) => x.status !== "draft")) {
+      if (rnd() < 0.25) continue;
+      const amount = Math.round(ct.value / int(2, 4) / 100) * 100, tax = Math.round(amount * 0.14), dueDate = `${month}-${String(int(15, 28)).padStart(2, "0")}`;
+      const ratio = m < -1 ? (rnd() < 0.9 ? 1 : 0.5) : m === -1 ? pick([1, 0.5, 0]) : pick([1, 0, 0]);
+      const iv = add("invoices", { number: `INV-${String(inv++).padStart(4, "0")}`, clientId: ct.clientId, contractId: ct.id, issueDate: dim(month, int(1, 10)), dueDate, amount, tax, paidAmount: 0, status: "sent", notes: null });
+      const paid = r2(iv.total * ratio);
+      if (paid > 0) add("payments", { invoiceId: iv.id, amount: paid, date: dim(month, int(12, 28)), method: pick(["bank","instapay","cash","check"]), reference: `TRX-${int(100000, 999999)}` });
+      recalcInvoice(iv.id);
+    }
+    const ex = [["rent","إيجار المكتب",25000,"المالك"],["utilities","إنترنت وكهرباء",int(3000, 4500),"WE / الكهرباء"],["software","اشتراكات Adobe و Canva",int(6000, 9000),"Adobe"],["freelancers","فريلانسرز تصوير ومونتاج",int(5000, 15000),"فريلانسرز"]];
+    if (rnd() > 0.5) ex.push(["equipment","معدات تصوير / أجهزة",int(8000, 30000),"B.Tech"]);
+    ex.forEach(([category, description, amount, vendor]) => add("expenses", { category, description, amount, vendor, date: dim(month, int(1, 28)), method: "bank" }));
+    if (m < 0) emps.forEach((e) => { const commissions = T.commissions.filter((c) => c.employeeId === e.id && c.month === month).reduce((a, c) => a + c.amount, 0); add("payroll", { employeeId: e.id, month, baseSalary: e.baseSalary, allowances: e.allowances, commissions, bonuses: rnd() > 0.85 ? 1000 : 0, deductions: rnd() > 0.9 ? 500 : 0, status: "paid" }); });
+  }
+}
+
+// ---------- shell ----------
+function renderNav() {
+  const h = location.hash || "#/";
+  const link = (href, label, icon) => `<a class="nl ${h === href || (href !== "#/" && h.startsWith(href)) ? "on" : ""}" href="${href}"><span aria-hidden="true">${icon}</span>${label}</a>`;
+  let out = `<div>${link("#/", "لوحة التحكم", "◧")}${link("#/reports", "التقارير", "📊")}</div>`;
+  for (const g of GROUPS) {
+    const items = KEYS.filter((k) => ENTITIES[k].group === g.key);
+    if (items.length) out += `<div class="ng"><p>${g.label}</p>${items.map((k) => link(`#/m/${k}`, ENTITIES[k].label, ENTITIES[k].icon)).join("")}</div>`;
+  }
+  out += `<div class="ng">${link("#/settings", "الإعدادات والنسخ الاحتياطي", "⚙️")}</div>`;
+  $("#nav").innerHTML = out;
+}
+let toastT;
+function toast(msg) { let t = $(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); } t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600); }
+const kpi = (label, v, { money: m, tone = "", hint } = {}) => `<div class="card kpi"><p>${label}</p><div class="v ${tone}">${m ? money(v) : num(v)}</div>${hint ? `<div class="h">${hint}</div>` : ""}</div>`;
+const section = (title, body, action = "", cls = "") => `<section class="card sec ${cls}"><div class="sec-h"><h2>${title}</h2>${action}</div>${body}</section>`;
+const empty = (t) => `<p class="empty">${t}</p>`;
+function bars(data, series) {
+  const max = Math.max(1, ...data.flatMap((d) => d.values));
+  return `<div class="legend">${series.map((s) => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join("")}</div>
+  <div class="bars" role="img" aria-label="رسم بياني">${data.map((d) => `<div class="b"><div class="bb">${d.values.map((v, i) => `<div title="${series[i].name}: ${money(v)}" style="height:${Math.max(2, (v / max) * 180)}px;background:${series[i].color}"></div>`).join("")}</div><small>${d.label}</small></div>`).join("")}</div>`;
+}
+function hbar(items, isMoney = true) {
+  if (!items.length) return empty("لا توجد بيانات");
+  const max = Math.max(1, ...items.map((i) => i.value));
+  return `<ul class="list hb">${items.map((i) => `<li><div class="r"><span>${esc(i.label)}</span><b>${isMoney ? money(i.value) : num(i.value)}</b></div><div class="track"><div style="width:${(i.value / max) * 100}%"></div></div></li>`).join("")}</ul>`;
+}
+
+// ---------- finance helpers ----------
+function financeSeries(count) {
+  const cur = thisMonth(), ms = [];
+  for (let i = count - 1; i >= 0; i--) ms.push(monthShift(cur, -i));
+  return ms.map((m) => {
+    const revenue = rows("payments").filter((p) => p.date?.startsWith(m)).reduce((a, p) => a + n0(p.amount), 0);
+    const exp = rows("expenses").filter((x) => x.date?.startsWith(m) && x.category !== "salaries").reduce((a, x) => a + n0(x.amount), 0);
+    const salaries = rows("payroll").filter((p) => p.month === m && p.status === "paid").reduce((a, p) => a + n0(p.net), 0);
+    return { month: m, revenue, expenses: exp + salaries, salaries, profit: revenue - exp - salaries };
+  });
+}
+
+// ---------- dashboard ----------
+function viewDashboard() {
+  const t = today(), wk = addDays(7), series = financeSeries(6), cur = series.at(-1);
+  const open = rows("invoices").filter((i) => !["draft", "cancelled", "paid"].includes(i.status));
+  const receivables = open.reduce((a, i) => a + n0(i.total) - n0(i.paidAmount), 0);
+  const overdue = open.filter((i) => i.dueDate && i.dueDate < t).sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 6);
+  const active = rows("campaigns").filter((c) => c.status === "active");
+  const stageF = field("leads", "stage"), platF = field("content", "platform"), tsF = field("tasks", "status"), tpF = field("tasks", "priority");
+  const leadsOpen = rows("leads").filter((l) => !["won", "lost"].includes(l.stage));
+  const newContracts = rows("contracts").filter((c) => c.status === "active" && c.startDate?.startsWith(t.slice(0, 7)));
+  const upcoming = rows("content").filter((c) => c.publishDate >= t && c.status !== "published").sort((a, b) => a.publishDate.localeCompare(b.publishDate)).slice(0, 6);
+  const urgent = rows("tasks").filter((x) => x.status !== "done").sort((a, b) => (a.dueDate || "9").localeCompare(b.dueDate || "9")).slice(0, 7);
+  const ACT = { create: "إضافة", update: "تعديل", delete: "حذف" };
+  return `
+  <div class="hdr"><div><p class="sub" style="margin:0">${new Date().getHours() < 12 ? "صباح الخير" : "مساء الخير"} 👋</p><h1>لوحة التحكم</h1></div><span class="sub">${fdate(t)}</span></div>
+  <div class="grid g4">
+    ${kpi("التحصيل هذا الشهر", cur.revenue, { money: 1, tone: "good" })}
+    ${kpi("المصروفات هذا الشهر", cur.expenses, { money: 1, hint: "شاملة الرواتب المصروفة" })}
+    ${kpi("صافي الربح هذا الشهر", cur.profit, { money: 1, tone: cur.profit >= 0 ? "good" : "bad" })}
+    ${kpi("مستحقات لدى العملاء", receivables, { money: 1, tone: "br" })}
+  </div>
+  <div class="grid g5" style="margin-top:16px">
+    ${kpi("عملاء نشطين", rows("clients").filter((c) => c.status === "active").length)}
+    ${kpi("مشروعات جارية", rows("projects").filter((p) => ["planning", "in_progress"].includes(p.status)).length)}
+    ${kpi("مهام متأخرة", rows("tasks").filter((x) => x.status !== "done" && x.dueDate && x.dueDate < t).length, { tone: "bad" })}
+    ${kpi("محتوى خلال 7 أيام", rows("content").filter((c) => c.publishDate >= t && c.publishDate <= wk).length)}
+    ${kpi("حملات شغالة", active.length, { hint: `مصروف ${money(active.reduce((a, c) => a + n0(c.spent), 0))}` })}
+  </div>
+  <div class="grid g3" style="margin-top:24px">
+    ${section("الإيرادات مقابل المصروفات (آخر 6 شهور)", bars(series.map((m) => ({ label: MONTHS[+m.month.slice(5) - 1], values: [m.revenue, m.expenses] })), [{ name: "التحصيل", color: "#ff5a1f" }, { name: "المصروفات", color: "#2a2e44" }]), "", "span2")}
+    ${section("خط المبيعات", `<div class="grid g2" style="margin-bottom:16px"><div style="background:var(--paper);border-radius:12px;padding:12px"><div class="sub">قيمة الفرص المفتوحة</div><b>${money(leadsOpen.reduce((a, l) => a + n0(l.value), 0))}</b></div><div style="background:var(--paper);border-radius:12px;padding:12px"><div class="sub">عقود جديدة هذا الشهر</div><b>${newContracts.length} · ${money(newContracts.reduce((a, c) => a + n0(c.value), 0))}</b></div></div>
+      <ul class="list">${stageF.options.map((o) => { const ls = rows("leads").filter((l) => l.stage === o.value); return `<li style="padding:6px 0;border:0"><span class="badge c-${o.color}">${o.label}</span><span class="sub" style="color:#475569">${ls.length} · ${money(ls.reduce((a, l) => a + n0(l.value), 0))}</span></li>`; }).join("")}</ul>`, `<a href="#/m/leads">عرض الكل</a>`)}
+    ${section("أقرب المهام المفتوحة", urgent.length ? `<ul class="list">${urgent.map((x) => `<li><div style="min-width:0"><div style="font-size:14px;font-weight:500">${esc(x.title)}</div><div class="sub">${esc(titleOf("employees", x.assigneeId))} · ${fdate(x.dueDate)}</div></div><div style="display:flex;gap:4px">${badge(tpF, x.priority)}${badge(tsF, x.status)}</div></li>`).join("")}</ul>` : empty("لا توجد مهام مفتوحة 🎉"), `<a href="#/m/tasks">كل المهام</a>`)}
+    ${section("المحتوى القادم", upcoming.length ? `<ul class="list">${upcoming.map((c) => `<li><div><div style="font-size:14px;font-weight:500">${esc(c.title)}</div><div class="sub">${esc(titleOf("clients", c.clientId))} · ${esc(optLabel(platF, c.platform))}</div></div><span class="sub">${fdate(c.publishDate)}</span></li>`).join("")}</ul>` : empty("لا يوجد محتوى مجدول"), `<a href="#/m/content">خطة المحتوى</a>`)}
+    ${section("فواتير متأخرة السداد", overdue.length ? `<ul class="list">${overdue.map((i) => `<li><div><div style="font-size:14px;font-weight:500">${esc(i.number)} · ${esc(titleOf("clients", i.clientId))}</div><div class="sub bad">استحقاق ${fdate(i.dueDate)}</div></div><b>${money(n0(i.total) - n0(i.paidAmount))}</b></li>`).join("")}</ul>` : empty("لا توجد فواتير متأخرة"), `<a href="#/m/invoices?status=overdue">الفواتير</a>`)}
+    ${section("آخر النشاطات", DB.activity.length ? `<ul class="list">${DB.activity.slice(0, 8).map((a) => `<li style="display:block"><div style="font-size:14px"><b>${ACT[a.action] || a.action}</b> ${esc(a.summary)}</div><div class="sub">${new Date(a.at).toLocaleString("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short", timeZone: TZ })}</div></li>`).join("")}</ul>` : empty("لا يوجد نشاط بعد"))}
+  </div>`;
+}
+
+// ---------- reports ----------
+function viewReports() {
+  const s = financeSeries(12), year = today().slice(0, 4);
+  const tr = s.reduce((a, m) => a + m.revenue, 0), te = s.reduce((a, m) => a + m.expenses, 0), ts = s.reduce((a, m) => a + m.salaries, 0);
+  const catF = field("expenses", "category"), platF = field("campaigns", "platform"), projF = field("projects", "status");
+  const byCat = {}; rows("expenses").filter((x) => x.date?.startsWith(year)).forEach((x) => (byCat[x.category] = (byCat[x.category] || 0) + n0(x.amount)));
+  const byClient = {}; rows("payments").filter((p) => p.date?.startsWith(year)).forEach((p) => { const inv = byId("invoices", p.invoiceId); if (inv) byClient[inv.clientId] = (byClient[inv.clientId] || 0) + n0(p.amount); });
+  const team = rows("employees").map((e) => { const ts2 = rows("tasks").filter((x) => x.assigneeId === e.id); return { name: e.name, total: ts2.length, done: ts2.filter((x) => x.status === "done").length, overdue: ts2.filter((x) => x.status !== "done" && x.dueDate && x.dueDate < today()).length }; }).filter((x) => x.total).sort((a, b) => b.total - a.total);
+  const camps = [...rows("campaigns")].sort((a, b) => b.spent - a.spent).slice(0, 10);
+  return `<div class="hdr"><div><h1>التقارير</h1><span class="sub">الأداء المالي والتشغيلي — آخر 12 شهرًا</span></div><button class="btn" onclick="print()">🖨️ طباعة</button></div>
+  <div class="grid g4">${kpi("إجمالي التحصيل", tr, { money: 1, tone: "good" })}${kpi("إجمالي المصروفات", te, { money: 1 })}${kpi("منها رواتب", ts, { money: 1 })}${kpi("صافي الربح", tr - te, { money: 1, tone: tr - te >= 0 ? "good" : "bad", hint: tr ? `هامش ${num(((tr - te) / tr) * 100)}%` : "" })}</div>
+  <div style="margin-top:24px">${section("التدفق الشهري", bars(s.map((m) => ({ label: MONTHS[+m.month.slice(5) - 1].slice(0, 3), values: [m.revenue, m.expenses] })), [{ name: "التحصيل", color: "#ff5a1f" }, { name: "المصروفات", color: "#2a2e44" }]) +
+    `<div class="tw" style="margin-top:24px"><table><thead><tr><th>الشهر</th><th>التحصيل</th><th>المصروفات</th><th>الرواتب</th><th>الصافي</th></tr></thead><tbody>${s.map((m) => `<tr style="cursor:default"><td>${MONTHS[+m.month.slice(5) - 1]} ${m.month.slice(0, 4)}</td><td>${money(m.revenue)}</td><td>${money(m.expenses)}</td><td>${money(m.salaries)}</td><td class="${m.profit >= 0 ? "good" : "bad"}"><b>${money(m.profit)}</b></td></tr>`).join("")}</tbody></table></div>`)}</div>
+  <div class="grid g2" style="margin-top:24px">
+    ${section(`أعلى العملاء تحصيلًا (${year})`, hbar(Object.entries(byClient).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, v]) => ({ label: titleOf("clients", +id), value: v }))))}
+    ${section(`المصروفات حسب التصنيف (${year})`, hbar(Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => ({ label: optLabel(catF, c), value: v }))))}
+  </div>
+  <div style="margin-top:24px">${section("أداء الحملات الإعلانية", camps.length ? `<div class="tw"><table><thead><tr>${["الحملة","العميل","المنصة","المصروف","الظهور","النقرات","CTR","Leads","تكلفة الـLead"].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${camps.map((c) => `<tr style="cursor:default"><td><b>${esc(c.name)}</b></td><td>${esc(titleOf("clients", c.clientId))}</td><td>${esc(optLabel(platF, c.platform))}</td><td>${money(c.spent)}</td><td>${num(c.impressions)}</td><td>${num(c.clicks)}</td><td>${c.impressions ? num((c.clicks / c.impressions) * 100) + "%" : "—"}</td><td>${num(c.leadsCount)}</td><td>${c.leadsCount ? money(c.spent / c.leadsCount) : "—"}</td></tr>`).join("")}</tbody></table></div>` : empty("لا توجد حملات"))}</div>
+  <div class="grid g3" style="margin-top:24px">
+    ${section("إنتاجية الفريق (المهام)", team.length ? `<div class="tw"><table><thead><tr><th>الموظف</th><th>الإجمالي</th><th>المنجز</th><th>متأخر</th><th>نسبة الإنجاز</th></tr></thead><tbody>${team.map((x) => `<tr style="cursor:default"><td><b>${esc(x.name)}</b></td><td>${x.total}</td><td>${x.done}</td><td>${x.overdue ? `<span class="badge c-red">${x.overdue}</span>` : 0}</td><td>${num((x.done / x.total) * 100)}%</td></tr>`).join("")}</tbody></table></div>` : empty("لا توجد مهام"), "", "span2")}
+    ${section("حالة المشروعات", hbar(projF.options.map((o) => ({ label: o.label, value: rows("projects").filter((p) => p.status === o.value).length })).filter((x) => x.value), false))}
+  </div>`;
+}
+
+// ---------- settings ----------
+function viewSettings() {
+  const total = KEYS.reduce((a, k) => a + rows(k).length, 0);
+  return `<div class="hdr"><h1>الإعدادات والنسخ الاحتياطي</h1></div>
+  <div class="banner">⚠️ هذه النسخة تحفظ البيانات داخل المتصفح على هذا الجهاز فقط. صدّر نسخة احتياطية بانتظام، ولتشارك البيانات بين الموظفين استخدم نسخة السيرفر (Next.js).</div>
+  <div class="grid g2">
+    ${section("النسخ الاحتياطي", `<p class="sub" style="margin-top:0">عدد السجلات الحالية: ${num(total)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" id="exp">⬇️ تصدير نسخة (JSON)</button><label class="btn">⬆️ استيراد نسخة<input type="file" id="imp" accept="application/json" hidden></label></div>`)}
+    ${section("البيانات", `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="demo">إعادة تحميل البيانات التجريبية</button><button class="btn btn-d" id="wipe">مسح كل البيانات والبدء من الصفر</button></div><p class="note">الخياران يحذفان البيانات الحالية — صدّر نسخة أولًا.</p>`)}
+  </div>`;
+}
+function bindSettings() {
+  $("#exp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 1)], { type: "application/json" })); a.download = `tafra-backup-${today()}.json`; a.click(); URL.revokeObjectURL(a.href); };
+  $("#imp").onchange = async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    try { const d = JSON.parse(await f.text()); if (!d.tables || typeof d.seq !== "number") throw 0; if (!confirm("استبدال كل البيانات الحالية بالنسخة المستوردة؟")) return; DB = d; KEYS.forEach((k) => (DB.tables[k] ||= [])); DB.activity ||= []; save(); toast("تم استيراد النسخة"); route(); }
+    catch { toast("ملف غير صالح"); }
+  };
+  $("#demo").onclick = () => { if (confirm("حذف البيانات الحالية وتحميل البيانات التجريبية؟")) { DB = blankDb(); seed(); save(); toast("تم تحميل البيانات التجريبية"); route(); } };
+  $("#wipe").onclick = () => { if (confirm("مسح كل البيانات نهائيًا؟ لا يمكن التراجع.")) { DB = blankDb(); save(); toast("تم المسح"); route(); } };
+}
+
+// ---------- entity view ----------
+let V = {};
+function cell(f, r) {
+  const v = r[f.key];
+  switch (f.type) {
+    case "select": return badge(f, v);
+    case "relation": return esc(v ? titleOf(f.relation, v) : "—");
+    case "money": return `<b style="font-weight:500">${money(v)}</b>`;
+    case "percent": return f.key === "progress" ? `<div class="prog"><div class="track"><div style="width:${Math.min(100, n0(v))}%"></div></div><span class="sub">${num(v)}%</span></div>` : `${num(v)}%`;
+    case "number": return num(v);
+    case "date": case "month": return `<span style="color:#475569">${fdate(v)}</span>`;
+    case "boolean": return v ? '<span class="badge c-green">نعم</span>' : '<span class="badge c-slate">لا</span>';
+    case "phone": case "email": return `<span dir="ltr">${esc(v || "—")}</span>`;
+    default: return `<span style="display:block;max-width:320px;overflow:hidden;text-overflow:ellipsis">${esc(v || "—")}</span>`;
+  }
+}
+function filtered() {
+  const e = ENTITIES[V.key];
+  let list = rows(V.key);
+  const q = V.q.trim().toLowerCase();
+  if (q) list = list.filter((r) => e.searchFields.some((f) => String(r[f] ?? "").toLowerCase().includes(q)));
+  if (V.status && V.view === "table") list = list.filter((r) => r[e.statusField] === V.status);
+  for (const [k, v] of Object.entries(V.filters)) { const f = field(V.key, k); if (f) list = list.filter((r) => String(r[k] ?? "") === v || (f.type === "month" && String(r[k] ?? "").startsWith(v))); }
+  const sf = e.sortField;
+  return [...list].sort((a, b) => (sf ? String(b[sf] ?? "").localeCompare(String(a[sf] ?? "")) : 0) || b.id - a.id);
+}
+function viewEntity(key, params) {
+  const e = ENTITIES[key];
+  if (V.key !== key) V = { key, q: "", status: params.get("status") || "", filters: {}, page: 1, view: e.kanban && key !== "projects" ? "kanban" : "table" };
+  params.forEach((v, k) => { if (k !== "status" && field(key, k)) V.filters[k] = v; });
+  const sf = field(key, e.statusField);
+  return `<div class="hdr"><div style="display:flex;align-items:center;gap:12px"><span class="ico" aria-hidden="true">${e.icon}</span><div><h1>${e.label}</h1><span class="sub" id="count"></span></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${key === "payroll" ? `<div class="card" style="display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;padding-inline-start:12px"><label for="pm" class="sub">مسير شهر</label><input type="month" id="pm" class="input" style="width:auto;padding:4px 8px" value="${thisMonth()}" dir="ltr"><button class="btn" id="gen">توليد الرواتب</button></div>` : ""}
+    <button class="btn" id="csv">⬇️ Excel/CSV</button><button class="btn btn-p" id="add">+ إضافة ${e.singular}</button></div></div>
+  <div class="tools"><input type="search" id="q" class="input" style="max-width:300px" placeholder="بحث في ${e.label}…" aria-label="بحث" value="${esc(V.q)}">
+    ${sf ? `<select id="st" class="input" style="width:auto" aria-label="${sf.label}" ${V.view === "kanban" ? "hidden" : ""}><option value="">الكل — ${sf.label}</option>${sf.options.map((o) => `<option value="${o.value}" ${V.status === o.value ? "selected" : ""}>${o.label}</option>`).join("")}</select>` : ""}
+    <span id="chips"></span>
+    ${e.kanban ? `<div class="seg" role="tablist"><button role="tab" data-v="kanban" class="${V.view === "kanban" ? "on" : ""}">لوحة</button><button role="tab" data-v="table" class="${V.view === "table" ? "on" : ""}">جدول</button></div>` : ""}</div>
+  <div id="body"></div>`;
+}
+function renderEntityBody() {
+  const e = ENTITIES[V.key], list = filtered(), lf = e.fields.filter((f) => f.list);
+  $("#count").textContent = `${list.length} سجل`;
+  $("#chips").innerHTML = Object.entries(V.filters).map(([k, v]) => { const f = field(V.key, k); return `<button class="chip" data-chip="${k}">${f.label}: ${esc(f.type === "relation" ? titleOf(f.relation, +v) : optLabel(f, v))} ✕</button>`; }).join(" ");
+  const body = $("#body");
+  if (V.view === "kanban") {
+    const sf = field(V.key, e.statusField), meta = lf.filter((f) => f.key !== e.titleField && f.key !== sf.key).slice(0, 3);
+    body.innerHTML = `<div class="kb">${sf.options.map((o) => { const items = list.filter((r) => r[sf.key] === o.value); return `<section class="col" data-col="${o.value}" aria-label="${o.label}"><header><b><i class="dot d-${o.color || "slate"}"></i>${o.label} <span class="sub">${items.length}</span></b>${V.key === "leads" ? `<span class="sub">${money(items.reduce((a, r) => a + n0(r.value), 0))}</span>` : ""}</header><div class="cards">${items.map((r) => `<article class="kc" draggable="true" tabindex="0" data-id="${r.id}"><p>${esc(r[e.titleField] ?? "#" + r.id)}</p><div class="m">${meta.filter((f) => r[f.key] !== null && r[f.key] !== undefined && r[f.key] !== "").map((f) => `<span>${cell(f, r)}</span>`).join("")}</div><select class="input" data-move="${r.id}" aria-label="نقل إلى" style="padding:4px;font-size:12px">${sf.options.map((x) => `<option value="${x.value}" ${x.value === o.value ? "selected" : ""}>${x.label}</option>`).join("")}</select></article>`).join("")}</div></section>`; }).join("")}</div>`;
+    let dragged = null;
+    body.querySelectorAll(".kc").forEach((c) => { c.ondragstart = () => (dragged = +c.dataset.id); c.onclick = (ev) => { if (ev.target.tagName !== "SELECT") openForm(+c.dataset.id); }; c.onkeydown = (ev) => ev.key === "Enter" && openForm(+c.dataset.id); });
+    body.querySelectorAll("[data-move]").forEach((s) => (s.onchange = () => move(+s.dataset.move, s.value)));
+    body.querySelectorAll(".col").forEach((col) => { col.ondragover = (ev) => { ev.preventDefault(); col.classList.add("over"); }; col.ondragleave = () => col.classList.remove("over"); col.ondrop = () => { col.classList.remove("over"); if (dragged) move(dragged, col.dataset.col); dragged = null; }; });
+    return;
+  }
+  const per = 25, pages = Math.max(1, Math.ceil(list.length / per)); V.page = Math.min(V.page, pages);
+  const page = list.slice((V.page - 1) * per, V.page * per), moneyCols = lf.filter((f) => f.type === "money");
+  body.innerHTML = `<div class="card" style="overflow:hidden"><div class="tw"><table><thead><tr>${lf.map((f) => `<th>${f.label}</th>`).join("")}</tr></thead><tbody>${page.map((r) => `<tr tabindex="0" data-id="${r.id}">${lf.map((f) => `<td>${cell(f, r)}</td>`).join("")}</tr>`).join("")}</tbody>
+    ${page.length && moneyCols.length ? `<tfoot><tr>${lf.map((f, i) => `<td>${f.type === "money" ? money(list.reduce((a, r) => a + n0(r[f.key]), 0)) : i === 0 ? "الإجمالي" : ""}</td>`).join("")}</tr></tfoot>` : ""}</table></div>
+    ${!list.length ? empty(V.q || V.status ? "لا توجد نتائج مطابقة" : `لا يوجد ${e.label} بعد`) : ""}
+    ${pages > 1 ? `<div class="pager"><span class="sub">صفحة ${V.page} من ${pages}</span><div style="display:flex;gap:8px"><button class="btn" id="prev" ${V.page <= 1 ? "disabled" : ""}>السابق</button><button class="btn" id="next" ${V.page >= pages ? "disabled" : ""}>التالي</button></div></div>` : ""}</div>`;
+  body.querySelectorAll("tbody tr").forEach((tr) => { tr.onclick = () => openForm(+tr.dataset.id); tr.onkeydown = (ev) => ev.key === "Enter" && openForm(+tr.dataset.id); });
+  if ($("#prev")) { $("#prev").onclick = () => { V.page--; renderEntityBody(); }; $("#next").onclick = () => { V.page++; renderEntityBody(); }; }
+}
+function move(id, to) {
+  const e = ENTITIES[V.key], r = byId(V.key, id);
+  if (!r || r[e.statusField] === to) return;
+  updateRec(V.key, id, { [e.statusField]: to }); toast("تم التحديث"); renderEntityBody();
+}
+function bindEntity() {
+  let t; $("#q").oninput = (ev) => { clearTimeout(t); t = setTimeout(() => { V.q = ev.target.value; V.page = 1; renderEntityBody(); }, 200); };
+  if ($("#st")) $("#st").onchange = (ev) => { V.status = ev.target.value; V.page = 1; renderEntityBody(); };
+  document.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { V.view = b.dataset.v; route(); }));
+  $("#chips").onclick = (ev) => { const k = ev.target.dataset?.chip; if (k) { delete V.filters[k]; history.replaceState(null, "", `#/m/${V.key}`); renderEntityBody(); } };
+  $("#add").onclick = () => openForm(null);
+  $("#csv").onclick = exportCsv;
+  if ($("#gen")) $("#gen").onclick = () => { const m = $("#pm").value; if (!/^\d{4}-\d{2}$/.test(m)) return toast("اختر الشهر"); const r = generatePayroll(m); toast(`تم إنشاء ${r.created} مسير راتب (${r.skipped} موجود مسبقًا)`); renderEntityBody(); };
+  renderEntityBody();
+}
+function exportCsv() {
+  const e = ENTITIES[V.key], fs = e.fields;
+  const val = (f, r) => { const v = r[f.key]; if (f.type === "relation") return v ? titleOf(f.relation, v) : ""; if (f.type === "select") return v ? optLabel(f, v) : ""; return v ?? ""; };
+  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const csv = "﻿" + [fs.map((f) => q(f.label)).join(","), ...filtered().map((r) => fs.map((f) => q(val(f, r))).join(","))].join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = `${e.label}-${today()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+}
+
+// ---------- form ----------
+function inputFor(f, v) {
+  const id = `f-${f.key}`, s = v === null || v === undefined ? "" : esc(v), ro = f.readOnly ? "disabled" : "";
+  switch (f.type) {
+    case "textarea": return `<textarea id="${id}" name="${f.key}" rows="3" class="input">${s}</textarea>`;
+    case "select": return `<select id="${id}" name="${f.key}" class="input">${f.required ? "" : '<option value="">—</option>'}${f.options.map((o) => `<option value="${o.value}" ${o.value === v ? "selected" : ""}>${o.label}</option>`).join("")}</select>`;
+    case "relation": { const opts = [...rows(f.relation)].filter((r) => f.relation !== "employees" || r.status !== "terminated" || r.id === v).sort((a, b) => String(a[ENTITIES[f.relation].titleField]).localeCompare(String(b[ENTITIES[f.relation].titleField]), "ar"));
+      return `<select id="${id}" name="${f.key}" class="input"><option value="">— اختر —</option>${opts.map((r) => `<option value="${r.id}" ${r.id === v ? "selected" : ""}>${esc(r[ENTITIES[f.relation].titleField] ?? "#" + r.id)}</option>`).join("")}</select>`; }
+    case "boolean": return `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="${id}" name="${f.key}" ${v ? "checked" : ""}> ${f.label}</label>`;
+    case "money": case "number": case "percent": return `<input id="${id}" name="${f.key}" type="number" step="any" inputmode="decimal" ${f.min !== undefined ? `min="${f.min}"` : ""} ${f.max !== undefined ? `max="${f.max}"` : ""} dir="ltr" class="input" style="text-align:left" value="${s}" ${ro}>`;
+    case "date": case "month": case "email": return `<input id="${id}" name="${f.key}" type="${f.type}" class="input" value="${s}" ${f.type === "email" ? 'dir="ltr"' : ""}>`;
+    case "phone": return `<input id="${id}" name="${f.key}" type="tel" dir="ltr" class="input" value="${s}">`;
+    default: return `<input id="${id}" name="${f.key}" type="text" class="input" value="${s}">`;
+  }
+}
+function openForm(id) {
+  const key = V.key, e = ENTITIES[key], row = id ? byId(key, id) : null;
+  const vals = row ? { ...row } : {};
+  if (!row) for (const f of e.fields) {
+    if (f.default !== undefined) vals[f.key] = f.default;
+    if (f.type === "date" && ["issueDate", "date"].includes(f.key)) vals[f.key] = today();
+    if (f.type === "month") vals[f.key] = thisMonth();
+    if (V.filters[f.key]) vals[f.key] = f.type === "relation" ? +V.filters[f.key] : V.filters[f.key];
+  }
+  const tip = { contracts: "💡 عند تفعيل العقد (ساري) تُحسب عمولة موظف المبيعات تلقائيًا حسب نسبته.", payments: "💡 يتم تحديث المدفوع وحالة الفاتورة تلقائيًا.", payroll: "💡 صافي الراتب يُحسب تلقائيًا، وعند «تم الصرف» تتحول العمولات المعتمدة للشهر إلى مصروفة.", invoices: "💡 الإجمالي = المبلغ + الضريبة، والمدفوع يُحسب من التحصيلات." }[key];
+  const root = $("#modal-root"), prevFocus = document.activeElement;
+  root.innerHTML = `<div class="modal"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ft">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><h2 id="ft" style="font-size:18px">${row ? `تعديل ${e.singular}` : `إضافة ${e.singular}`}</h2><button class="btn" style="border:0;font-size:18px" id="x" aria-label="إغلاق">✕</button></div>
+    <form id="frm" novalidate><div class="fg">${e.fields.filter((f) => !(f.readOnly && !row)).map((f) => `<div class="${f.type === "textarea" ? "wide" : ""}">${f.type !== "boolean" ? `<label class="l" for="f-${f.key}">${f.label} ${f.required ? '<span class="br">*</span>' : ""} ${f.readOnly ? '<span class="sub">(تلقائي)</span>' : ""}</label>` : ""}${inputFor(f, vals[f.key])}<div class="err" id="e-${f.key}"></div></div>`).join("")}</div>
+    <p class="err" id="gerr" style="font-size:14px"></p>${tip ? `<p class="note">${tip}</p>` : ""}
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:24px">${row ? '<button type="button" class="btn btn-d" id="del">حذف</button>' : "<span></span>"}<div style="display:flex;gap:8px"><button type="button" class="btn" id="cancel">إلغاء</button><button class="btn btn-p">حفظ</button></div></div></form></div></div>`;
+  const close = () => { root.innerHTML = ""; document.removeEventListener("keydown", onEsc); prevFocus?.focus?.(); };
+  const onEsc = (ev) => ev.key === "Escape" && close();
+  document.addEventListener("keydown", onEsc);
+  $(".modal").onmousedown = (ev) => ev.target.classList.contains("modal") && close();
+  $("#x").onclick = close; $("#cancel").onclick = close;
+  $("#frm input, #frm select, #frm textarea")?.focus();
+  $("#frm").onsubmit = (ev) => {
+    ev.preventDefault();
+    const input = { id: row?.id };
+    for (const f of e.fields) { if (f.readOnly) continue; const el = $(`[name="${f.key}"]`); if (el) input[f.key] = f.type === "boolean" ? el.checked : el.value; }
+    const { data, errors } = validate(key, input);
+    e.fields.forEach((f) => { const d = $(`#e-${f.key}`), el = $(`[name="${f.key}"]`); if (d) d.textContent = errors[f.key] || ""; el?.setAttribute("aria-invalid", errors[f.key] ? "true" : "false"); });
+    if (Object.keys(errors).length) { $("#gerr").textContent = "راجع الحقول المظللة"; return; }
+    row ? updateRec(key, row.id, data) : createRec(key, data);
+    close(); toast(row ? "تم حفظ التعديلات" : `تمت إضافة ${e.singular}`); renderEntityBody();
+  };
+  if (row) $("#del").onclick = () => { if (!confirm(`حذف ${e.singular} نهائيًا؟`)) return; const err = deleteRec(key, row.id); if (err) { $("#gerr").textContent = err; return; } close(); toast("تم الحذف"); renderEntityBody(); };
+}
+
+// ---------- router ----------
+function route() {
+  const h = location.hash.slice(1) || "/", [path, qs] = h.split("?"), params = new URLSearchParams(qs || "");
+  renderNav(); $("#side").classList.remove("open"); $(".shade")?.remove();
+  $("#modal-root").innerHTML = "";
+  const main = $("#main");
+  const m = path.match(/^\/m\/(\w+)$/);
+  if (m && ENTITIES[m[1]]) { main.innerHTML = viewEntity(m[1], params); bindEntity(); document.title = `${ENTITIES[m[1]].label} · TAFRA OS`; }
+  else if (path === "/reports") { main.innerHTML = viewReports(); document.title = "التقارير · TAFRA OS"; }
+  else if (path === "/settings") { main.innerHTML = viewSettings(); bindSettings(); document.title = "الإعدادات · TAFRA OS"; }
+  else { V = {}; main.innerHTML = viewDashboard(); document.title = "TAFRA Company OS"; }
+  window.scrollTo(0, 0);
+}
+$("#logo").innerHTML = LOGO; $("#logo-m").innerHTML = LOGO.replace(/36/g, "28");
+$("#menu").onclick = () => { const s = $("#side"); s.classList.toggle("open"); if (s.classList.contains("open")) { const d = document.createElement("div"); d.className = "shade"; d.onclick = () => { s.classList.remove("open"); d.remove(); }; document.body.append(d); } else $(".shade")?.remove(); };
+window.addEventListener("hashchange", () => { if (location.hash.startsWith(`#/m/${V.key}`) && !location.hash.includes("?") && $("#body")) return; route(); });
+window.addEventListener("storage", (ev) => { if (ev.key === STORE_KEY) { load(); route(); } });
+load(); route();
+</script>
+</body>
+</html>
