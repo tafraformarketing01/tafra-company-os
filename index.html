@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#11131f">
 <title>TAFRA Company OS</title>
+<meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2311131f'/%3E%3Cpath d='M16 44 L30 20 L36 32 L42 24 L50 44 Z' fill='%23ff5a1f'/%3E%3Ccircle cx='44' cy='18' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -100,23 +101,39 @@ tfoot td{font-weight:600;background:#f6f5f199}
  .shade{position:fixed;inset:0;background:#0006;z-index:35}
 }
 @media print{aside,.mobile-top,.tools,.btn{display:none!important}main{padding:0}}
+.auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.auth .art{background:var(--ink);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth .art h1{font-size:44px;line-height:1.25}.auth .art p{color:#ffffff99;max-width:420px}
+.auth .art:after{content:"";position:absolute;width:380px;height:380px;border-radius:50%;background:#ff5a1f4d;filter:blur(70px);bottom:-140px;left:-140px}
+.auth form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px}
+.auth .f{display:flex;align-items:center;justify-content:center;padding:24px}
+.msg{border-radius:12px;padding:10px 12px;font-size:14px;margin:0}.msg.e{background:#fef2f2;color:#b91c1c}.msg.ok{background:#ecfdf5;color:#047857}
+.link{background:none;border:0;color:var(--brand);font-weight:600;cursor:pointer;padding:0;font-size:13px}
+.pw{display:inline-flex;align-items:center;gap:6px}.pw code{background:var(--paper);border-radius:6px;padding:2px 6px;direction:ltr}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 8px;font-size:12px;cursor:pointer}
+@media (max-width:1023px){.auth{grid-template-columns:1fr}.auth .art{display:none}}
 </style>
 </head>
 <body>
-<div class="mobile-top"><div style="display:flex;gap:8px;align-items:center"><span id="logo-m"></span><b>TAFRA OS</b></div><button id="menu" aria-label="القائمة">☰</button></div>
-<div class="app">
+<div class="mobile-top" id="mtop" hidden><div style="display:flex;gap:8px;align-items:center"><span id="logo-m"></span><b>TAFRA OS</b></div><button id="menu" aria-label="القائمة">☰</button></div>
+<div id="auth-root"></div>
+<div class="app" id="app" hidden>
   <aside id="side">
     <div class="brand"><span id="logo"></span><div><b>TAFRA</b><small>Company OS</small></div></div>
     <nav id="nav" aria-label="الأقسام"></nav>
-    <div class="side-foot">البيانات محفوظة على هذا الجهاز<br><a href="#/settings" style="color:var(--brand)">النسخ الاحتياطي والإعدادات ←</a></div>
+    <div class="side-foot" id="who"></div>
   </aside>
   <main id="main"></main>
 </div>
 <div id="modal-root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 "use strict";
-const CONFIG = {"ENTITIES":{"clients":{"key":"clients","label":"العملاء","singular":"عميل","icon":"👥","group":"crm","titleField":"name","searchFields":["name","company","phone","email"],"statusField":"status","fields":[{"key":"name","label":"اسم العميل","type":"text","required":true,"list":true},{"key":"company","label":"الشركة / البراند","type":"text","list":true},{"key":"phone","label":"الهاتف","type":"phone","list":true},{"key":"email","label":"البريد الإلكتروني","type":"email"},{"key":"industry","label":"القطاع","type":"select","list":true,"options":[{"value":"real_estate","label":"عقارات"},{"value":"restaurants","label":"مطاعم وكافيهات"},{"value":"medical","label":"طبي"},{"value":"education","label":"تعليم"},{"value":"retail","label":"تجزئة"},{"value":"fashion","label":"أزياء"},{"value":"services","label":"خدمات"},{"value":"other","label":"أخرى"}]},{"key":"source","label":"المصدر","type":"select","options":[{"value":"referral","label":"ترشيح"},{"value":"ads","label":"إعلانات"},{"value":"social","label":"سوشيال ميديا"},{"value":"website","label":"الموقع"},{"value":"cold","label":"تواصل مباشر"},{"value":"other","label":"أخرى"}]},{"key":"status","label":"الحالة","type":"select","list":true,"default":"active","options":[{"value":"prospect","label":"محتمل","color":"amber"},{"value":"active","label":"نشط","color":"green"},{"value":"paused","label":"متوقف","color":"slate"},{"value":"churned","label":"منتهي","color":"red"}]},{"key":"accountManagerId","label":"مدير الحساب","type":"relation","relation":"employees","list":true},{"key":"notes","label":"ملاحظات","type":"textarea"}]},"leads":{"key":"leads","label":"المبيعات (الفرص)","singular":"فرصة بيع","icon":"🎯","group":"crm","titleField":"title","searchFields":["title","contactName","phone"],"statusField":"stage","kanban":true,"fields":[{"key":"title","label":"عنوان الفرصة","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","list":true},{"key":"contactName","label":"اسم جهة الاتصال","type":"text"},{"key":"phone","label":"الهاتف","type":"phone"},{"key":"source","label":"المصدر","type":"select","options":[{"value":"referral","label":"ترشيح"},{"value":"ads","label":"إعلانات"},{"value":"social","label":"سوشيال ميديا"},{"value":"website","label":"الموقع"},{"value":"cold","label":"تواصل مباشر"}]},{"key":"stage","label":"المرحلة","type":"select","list":true,"default":"new","options":[{"value":"new","label":"جديد","color":"slate"},{"value":"contacted","label":"تم التواصل","color":"blue"},{"value":"meeting","label":"اجتماع","color":"indigo"},{"value":"proposal","label":"عرض سعر","color":"amber"},{"value":"negotiation","label":"تفاوض","color":"orange"},{"value":"won","label":"تم الإغلاق ✓","color":"green"},{"value":"lost","label":"خسارة","color":"red"}]},{"key":"value","label":"القيمة المتوقعة","type":"money","list":true,"min":0},{"key":"ownerId","label":"مسؤول المبيعات","type":"relation","relation":"employees","list":true},{"key":"expectedClose","label":"تاريخ الإغلاق المتوقع","type":"date"},{"key":"notes","label":"ملاحظات","type":"textarea"}]},"contracts":{"key":"contracts","label":"التعاقدات","singular":"عقد","icon":"📄","group":"crm","titleField":"title","searchFields":["number","title"],"statusField":"status","sortField":"startDate","fields":[{"key":"number","label":"رقم العقد","type":"text","required":true,"list":true},{"key":"title","label":"عنوان العقد","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","required":true,"list":true},{"key":"type","label":"النوع","type":"select","default":"retainer","options":[{"value":"retainer","label":"اشتراك شهري"},{"value":"project","label":"مشروع"},{"value":"campaign","label":"حملة"},{"value":"production","label":"إنتاج"}]},{"key":"value","label":"قيمة العقد","type":"money","list":true,"min":0},{"key":"startDate","label":"تاريخ البداية","type":"date","list":true},{"key":"endDate","label":"تاريخ النهاية","type":"date"},{"key":"status","label":"الحالة","type":"select","list":true,"default":"draft","options":[{"value":"draft","label":"مسودة","color":"slate"},{"value":"active","label":"ساري","color":"green"},{"value":"completed","label":"مكتمل","color":"blue"},{"value":"cancelled","label":"ملغي","color":"red"}]},{"key":"salesEmployeeId","label":"موظف المبيعات (للعمولة)","type":"relation","relation":"employees"},{"key":"notes","label":"ملاحظات / بنود","type":"textarea"}]},"projects":{"key":"projects","label":"المشروعات","singular":"مشروع","icon":"📁","group":"ops","titleField":"name","searchFields":["name"],"statusField":"status","kanban":true,"fields":[{"key":"name","label":"اسم المشروع","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","list":true},{"key":"contractId","label":"العقد","type":"relation","relation":"contracts"},{"key":"managerId","label":"مدير المشروع","type":"relation","relation":"employees","list":true},{"key":"status","label":"الحالة","type":"select","list":true,"default":"planning","options":[{"value":"planning","label":"تخطيط","color":"slate"},{"value":"in_progress","label":"قيد التنفيذ","color":"blue"},{"value":"on_hold","label":"معلق","color":"amber"},{"value":"completed","label":"مكتمل","color":"green"},{"value":"cancelled","label":"ملغي","color":"red"}]},{"key":"budget","label":"الميزانية","type":"money","min":0},{"key":"startDate","label":"البداية","type":"date"},{"key":"dueDate","label":"التسليم","type":"date","list":true},{"key":"progress","label":"نسبة الإنجاز %","type":"percent","list":true,"min":0,"max":100},{"key":"description","label":"الوصف","type":"textarea"}]},"tasks":{"key":"tasks","label":"المهام","singular":"مهمة","icon":"✅","group":"ops","titleField":"title","searchFields":["title"],"statusField":"status","kanban":true,"sortField":"dueDate","fields":[{"key":"title","label":"المهمة","type":"text","required":true,"list":true},{"key":"projectId","label":"المشروع","type":"relation","relation":"projects","list":true},{"key":"assigneeId","label":"المسؤول","type":"relation","relation":"employees","list":true},{"key":"priority","label":"الأولوية","type":"select","list":true,"default":"medium","options":[{"value":"low","label":"منخفضة","color":"slate"},{"value":"medium","label":"متوسطة","color":"blue"},{"value":"high","label":"عالية","color":"orange"},{"value":"urgent","label":"عاجلة","color":"red"}]},{"key":"status","label":"الحالة","type":"select","list":true,"default":"todo","options":[{"value":"todo","label":"للتنفيذ","color":"slate"},{"value":"in_progress","label":"جاري العمل","color":"blue"},{"value":"review","label":"مراجعة","color":"amber"},{"value":"done","label":"تم","color":"green"}]},{"key":"dueDate","label":"موعد التسليم","type":"date","list":true},{"key":"description","label":"التفاصيل","type":"textarea"}]},"content":{"key":"content","label":"خطة المحتوى","singular":"محتوى","icon":"✍️","group":"marketing","titleField":"title","searchFields":["title","caption"],"statusField":"status","kanban":true,"sortField":"publishDate","fields":[{"key":"title","label":"العنوان / الفكرة","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","list":true},{"key":"projectId","label":"المشروع","type":"relation","relation":"projects"},{"key":"platform","label":"المنصة","type":"select","list":true,"default":"instagram","options":[{"value":"facebook","label":"فيسبوك"},{"value":"instagram","label":"إنستجرام"},{"value":"tiktok","label":"تيك توك"},{"value":"snapchat","label":"سناب شات"},{"value":"x","label":"إكس"},{"value":"linkedin","label":"لينكدإن"},{"value":"youtube","label":"يوتيوب"},{"value":"google","label":"جوجل"},{"value":"meta","label":"ميتا (فيسبوك + إنستجرام)"},{"value":"website","label":"الموقع"}]},{"key":"type","label":"النوع","type":"select","list":true,"default":"post","options":[{"value":"post","label":"بوست"},{"value":"carousel","label":"كاروسيل"},{"value":"reel","label":"ريلز"},{"value":"story","label":"ستوري"},{"value":"video","label":"فيديو"},{"value":"article","label":"مقال"}]},{"key":"status","label":"الحالة","type":"select","list":true,"default":"idea","options":[{"value":"idea","label":"فكرة","color":"slate"},{"value":"writing","label":"كتابة","color":"indigo"},{"value":"design","label":"تصميم","color":"blue"},{"value":"review","label":"مراجعة العميل","color":"amber"},{"value":"approved","label":"معتمد","color":"teal"},{"value":"scheduled","label":"مجدول","color":"orange"},{"value":"published","label":"منشور","color":"green"}]},{"key":"publishDate","label":"تاريخ النشر","type":"date","list":true},{"key":"assigneeId","label":"المسؤول","type":"relation","relation":"employees"},{"key":"caption","label":"الكابشن / النص","type":"textarea"}]},"campaigns":{"key":"campaigns","label":"الحملات الإعلانية","singular":"حملة","icon":"📣","group":"marketing","titleField":"name","searchFields":["name"],"statusField":"status","sortField":"startDate","fields":[{"key":"name","label":"اسم الحملة","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","list":true},{"key":"platform","label":"المنصة","type":"select","list":true,"default":"meta","options":[{"value":"facebook","label":"فيسبوك"},{"value":"instagram","label":"إنستجرام"},{"value":"tiktok","label":"تيك توك"},{"value":"snapchat","label":"سناب شات"},{"value":"x","label":"إكس"},{"value":"linkedin","label":"لينكدإن"},{"value":"youtube","label":"يوتيوب"},{"value":"google","label":"جوجل"},{"value":"meta","label":"ميتا (فيسبوك + إنستجرام)"},{"value":"website","label":"الموقع"}]},{"key":"objective","label":"الهدف","type":"select","default":"leads","options":[{"value":"awareness","label":"الوعي"},{"value":"traffic","label":"زيارات"},{"value":"engagement","label":"تفاعل"},{"value":"leads","label":"عملاء محتملين"},{"value":"messages","label":"رسائل"},{"value":"sales","label":"مبيعات"}]},{"key":"budget","label":"الميزانية","type":"money","list":true,"min":0},{"key":"spent","label":"المصروف","type":"money","list":true,"min":0},{"key":"startDate","label":"البداية","type":"date"},{"key":"endDate","label":"النهاية","type":"date"},{"key":"status","label":"الحالة","type":"select","list":true,"default":"draft","options":[{"value":"draft","label":"مسودة","color":"slate"},{"value":"active","label":"شغالة","color":"green"},{"value":"paused","label":"متوقفة","color":"amber"},{"value":"completed","label":"منتهية","color":"blue"}]},{"key":"impressions","label":"مرات الظهور","type":"number","min":0},{"key":"clicks","label":"النقرات","type":"number","min":0},{"key":"leadsCount","label":"العملاء المحتملين","type":"number","list":true,"min":0},{"key":"conversions","label":"التحويلات","type":"number","min":0}]},"invoices":{"key":"invoices","label":"الفواتير","singular":"فاتورة","icon":"🧾","group":"finance","titleField":"number","searchFields":["number"],"statusField":"status","sortField":"issueDate","fields":[{"key":"number","label":"رقم الفاتورة","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","required":true,"list":true},{"key":"contractId","label":"العقد","type":"relation","relation":"contracts"},{"key":"issueDate","label":"تاريخ الإصدار","type":"date","required":true,"list":true},{"key":"dueDate","label":"تاريخ الاستحقاق","type":"date","list":true},{"key":"amount","label":"المبلغ قبل الضريبة","type":"money","required":true,"min":0},{"key":"tax","label":"الضريبة","type":"money","min":0,"default":0},{"key":"total","label":"الإجمالي","type":"money","readOnly":true,"list":true},{"key":"paidAmount","label":"المدفوع","type":"money","readOnly":true,"list":true},{"key":"status","label":"الحالة","type":"select","list":true,"default":"draft","options":[{"value":"draft","label":"مسودة","color":"slate"},{"value":"sent","label":"مُرسلة","color":"blue"},{"value":"partial","label":"مدفوعة جزئيًا","color":"amber"},{"value":"paid","label":"مدفوعة","color":"green"},{"value":"overdue","label":"متأخرة","color":"red"},{"value":"cancelled","label":"ملغاة","color":"slate"}]},{"key":"notes","label":"ملاحظات","type":"textarea"}]},"payments":{"key":"payments","label":"التحصيلات","singular":"دفعة","icon":"💵","group":"finance","titleField":"reference","searchFields":["reference"],"sortField":"date","fields":[{"key":"invoiceId","label":"الفاتورة","type":"relation","relation":"invoices","required":true,"list":true},{"key":"amount","label":"المبلغ","type":"money","required":true,"list":true,"min":0.01},{"key":"date","label":"التاريخ","type":"date","required":true,"list":true},{"key":"method","label":"طريقة الدفع","type":"select","list":true,"default":"bank","options":[{"value":"cash","label":"نقدي"},{"value":"bank","label":"تحويل بنكي"},{"value":"instapay","label":"إنستاباي"},{"value":"wallet","label":"محفظة إلكترونية"},{"value":"check","label":"شيك"},{"value":"card","label":"بطاقة"}]},{"key":"reference","label":"المرجع / رقم العملية","type":"text","list":true}]},"expenses":{"key":"expenses","label":"المصروفات","singular":"مصروف","icon":"💸","group":"finance","titleField":"description","searchFields":["description","vendor"],"statusField":"category","sortField":"date","fields":[{"key":"description","label":"البيان","type":"text","required":true,"list":true},{"key":"category","label":"التصنيف","type":"select","list":true,"default":"other","options":[{"value":"rent","label":"إيجار","color":"indigo"},{"value":"ads","label":"ميزانيات إعلانية","color":"orange"},{"value":"software","label":"برامج واشتراكات","color":"blue"},{"value":"utilities","label":"مرافق وإنترنت","color":"teal"},{"value":"equipment","label":"أجهزة ومعدات","color":"slate"},{"value":"freelancers","label":"فريلانسرز","color":"amber"},{"value":"marketing","label":"تسويق للشركة","color":"green"},{"value":"salaries","label":"رواتب","color":"red"},{"value":"other","label":"أخرى","color":"slate"}]},{"key":"amount","label":"المبلغ","type":"money","required":true,"list":true,"min":0.01},{"key":"date","label":"التاريخ","type":"date","required":true,"list":true},{"key":"vendor","label":"المورد / الجهة","type":"text","list":true},{"key":"method","label":"طريقة الدفع","type":"select","default":"bank","options":[{"value":"cash","label":"نقدي"},{"value":"bank","label":"تحويل بنكي"},{"value":"instapay","label":"إنستاباي"},{"value":"wallet","label":"محفظة إلكترونية"},{"value":"check","label":"شيك"},{"value":"card","label":"بطاقة"}]}]},"employees":{"key":"employees","label":"الموظفين","singular":"موظف","icon":"🧑‍💼","group":"hr","titleField":"name","searchFields":["name","jobTitle","phone","email"],"statusField":"status","fields":[{"key":"name","label":"الاسم","type":"text","required":true,"list":true},{"key":"jobTitle","label":"المسمى الوظيفي","type":"text","list":true},{"key":"department","label":"القسم","type":"select","list":true,"default":"operations","options":[{"value":"management","label":"الإدارة"},{"value":"sales","label":"المبيعات"},{"value":"accounts","label":"الحسابات"},{"value":"media_buying","label":"الميديا باينج"},{"value":"content","label":"المحتوى"},{"value":"design","label":"التصميم"},{"value":"video","label":"الفيديو والمونتاج"},{"value":"social","label":"السوشيال ميديا"},{"value":"operations","label":"التشغيل"}]},{"key":"phone","label":"الهاتف","type":"phone"},{"key":"email","label":"البريد","type":"email"},{"key":"hireDate","label":"تاريخ التعيين","type":"date"},{"key":"baseSalary","label":"الراتب الأساسي","type":"money","list":true,"min":0},{"key":"allowances","label":"البدلات","type":"money","min":0},{"key":"commissionRate","label":"نسبة العمولة %","type":"percent","min":0,"max":100},{"key":"status","label":"الحالة","type":"select","list":true,"default":"active","options":[{"value":"active","label":"على رأس العمل","color":"green"},{"value":"leave","label":"إجازة","color":"amber"},{"value":"terminated","label":"منتهي","color":"red"}]}]},"payroll":{"key":"payroll","label":"الرواتب","singular":"مسير راتب","icon":"🏦","group":"hr","titleField":"month","searchFields":["month"],"statusField":"status","sortField":"month","fields":[{"key":"employeeId","label":"الموظف","type":"relation","relation":"employees","required":true,"list":true},{"key":"month","label":"الشهر","type":"month","required":true,"list":true},{"key":"baseSalary","label":"الأساسي","type":"money","list":true,"min":0},{"key":"allowances","label":"البدلات","type":"money","min":0},{"key":"commissions","label":"العمولات","type":"money","list":true,"min":0},{"key":"bonuses","label":"مكافآت","type":"money","min":0},{"key":"deductions","label":"خصومات","type":"money","list":true,"min":0},{"key":"net","label":"صافي الراتب","type":"money","readOnly":true,"list":true},{"key":"status","label":"الحالة","type":"select","list":true,"default":"draft","options":[{"value":"draft","label":"مسودة","color":"slate"},{"value":"approved","label":"معتمد","color":"blue"},{"value":"paid","label":"تم الصرف","color":"green"}]}]},"commissions":{"key":"commissions","label":"العمولات","singular":"عمولة","icon":"🏅","group":"hr","titleField":"month","searchFields":["month","notes"],"statusField":"status","sortField":"month","fields":[{"key":"employeeId","label":"الموظف","type":"relation","relation":"employees","required":true,"list":true},{"key":"contractId","label":"العقد","type":"relation","relation":"contracts","list":true},{"key":"baseAmount","label":"قيمة الأساس","type":"money","min":0},{"key":"rate","label":"النسبة %","type":"percent","list":true,"min":0,"max":100},{"key":"amount","label":"قيمة العمولة","type":"money","readOnly":true,"list":true},{"key":"month","label":"شهر الاستحقاق","type":"month","required":true,"list":true},{"key":"status","label":"الحالة","type":"select","list":true,"default":"pending","options":[{"value":"pending","label":"قيد المراجعة","color":"amber"},{"value":"approved","label":"معتمدة","color":"blue"},{"value":"paid","label":"مصروفة","color":"green"},{"value":"rejected","label":"مرفوضة","color":"red"}]},{"key":"notes","label":"ملاحظات","type":"textarea"}]}},"GROUPS":[{"key":"crm","label":"العملاء والمبيعات"},{"key":"ops","label":"التشغيل"},{"key":"marketing","label":"المحتوى والإعلانات"},{"key":"finance","label":"الحسابات"},{"key":"hr","label":"الموارد البشرية"}]};
-const ENTITIES = CONFIG.ENTITIES, GROUPS = CONFIG.GROUPS, KEYS = Object.keys(ENTITIES);
+const SUPABASE_URL = "https://tvamdhwqbhnwtqvhelvj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ic2qBrmAdEHEALWSZGahqQ_dUL8Lpfj"; // public key — safe in the page; access is enforced by RLS in the database
+const CONFIG = {"ENTITIES":{"clients":{"key":"clients","label":"العملاء","singular":"عميل","icon":"👥","group":"crm","titleField":"name","searchFields":["name","company","phone","email"],"statusField":"status","read":["admin","manager","accountant","sales","employee"],"write":["admin","manager","sales"],"fields":[{"key":"name","label":"اسم العميل","type":"text","required":true,"list":true},{"key":"company","label":"الشركة / البراند","type":"text","list":true},{"key":"phone","label":"الهاتف","type":"phone","list":true},{"key":"email","label":"البريد الإلكتروني","type":"email"},{"key":"industry","label":"القطاع","type":"select","list":true,"options":[{"value":"real_estate","label":"عقارات"},{"value":"restaurants","label":"مطاعم وكافيهات"},{"value":"medical","label":"طبي"},{"value":"education","label":"تعليم"},{"value":"retail","label":"تجزئة"},{"value":"fashion","label":"أزياء"},{"value":"services","label":"خدمات"},{"value":"other","label":"أخرى"}]},{"key":"source","label":"المصدر","type":"select","options":[{"value":"referral","label":"ترشيح"},{"value":"ads","label":"إعلانات"},{"value":"social","label":"سوشيال ميديا"},{"value":"website","label":"الموقع"},{"value":"cold","label":"تواصل مباشر"},{"value":"other","label":"أخرى"}]},{"key":"status","label":"الحالة","type":"select","list":true,"default":"active","options":[{"value":"prospect","label":"محتمل","color":"amber"},{"value":"active","label":"نشط","color":"green"},{"value":"paused","label":"متوقف","color":"slate"},{"value":"churned","label":"منتهي","color":"red"}]},{"key":"accountManagerId","label":"مدير الحساب","type":"relation","relation":"employees","list":true},{"key":"notes","label":"ملاحظات","type":"textarea"}]},"leads":{"key":"leads","label":"المبيعات (الفرص)","singular":"فرصة بيع","icon":"🎯","group":"crm","titleField":"title","searchFields":["title","contactName","phone"],"statusField":"stage","kanban":true,"read":["admin","manager","sales"],"write":["admin","manager","sales"],"ownField":"ownerId","ownFor":["sales"],"fields":[{"key":"title","label":"عنوان الفرصة","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","list":true},{"key":"contactName","label":"اسم جهة الاتصال","type":"text"},{"key":"phone","label":"الهاتف","type":"phone"},{"key":"source","label":"المصدر","type":"select","options":[{"value":"referral","label":"ترشيح"},{"value":"ads","label":"إعلانات"},{"value":"social","label":"سوشيال ميديا"},{"value":"website","label":"الموقع"},{"value":"cold","label":"تواصل مباشر"}]},{"key":"stage","label":"المرحلة","type":"select","list":true,"default":"new","options":[{"value":"new","label":"جديد","color":"slate"},{"value":"contacted","label":"تم التواصل","color":"blue"},{"value":"meeting","label":"اجتماع","color":"indigo"},{"value":"proposal","label":"عرض سعر","color":"amber"},{"value":"negotiation","label":"تفاوض","color":"orange"},{"value":"won","label":"تم الإغلاق ✓","color":"green"},{"value":"lost","label":"خسارة","color":"red"}]},{"key":"value","label":"القيمة المتوقعة","type":"money","list":true,"min":0},{"key":"ownerId","label":"مسؤول المبيعات","type":"relation","relation":"employees","list":true},{"key":"expectedClose","label":"تاريخ الإغلاق المتوقع","type":"date"},{"key":"notes","label":"ملاحظات","type":"textarea"}]},"contracts":{"key":"contracts","label":"التعاقدات","singular":"عقد","icon":"📄","group":"crm","titleField":"title","searchFields":["number","title"],"statusField":"status","sortField":"startDate","read":["admin","manager","accountant","sales"],"write":["admin","manager","sales"],"fields":[{"key":"number","label":"رقم العقد","type":"text","required":true,"list":true},{"key":"title","label":"عنوان العقد","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","required":true,"list":true},{"key":"type","label":"النوع","type":"select","default":"retainer","options":[{"value":"retainer","label":"اشتراك شهري"},{"value":"project","label":"مشروع"},{"value":"campaign","label":"حملة"},{"value":"production","label":"إنتاج"}]},{"key":"value","label":"قيمة العقد","type":"money","list":true,"min":0},{"key":"startDate","label":"تاريخ البداية","type":"date","list":true},{"key":"endDate","label":"تاريخ النهاية","type":"date"},{"key":"status","label":"الحالة","type":"select","list":true,"default":"draft","options":[{"value":"draft","label":"مسودة","color":"slate"},{"value":"active","label":"ساري","color":"green"},{"value":"completed","label":"مكتمل","color":"blue"},{"value":"cancelled","label":"ملغي","color":"red"}]},{"key":"salesEmployeeId","label":"موظف المبيعات (للعمولة)","type":"relation","relation":"employees"},{"key":"notes","label":"ملاحظات / بنود","type":"textarea"}]},"projects":{"key":"projects","label":"المشروعات","singular":"مشروع","icon":"📁","group":"ops","titleField":"name","searchFields":["name"],"statusField":"status","kanban":true,"read":["admin","manager","accountant","sales","employee"],"write":["admin","manager"],"fields":[{"key":"name","label":"اسم المشروع","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","list":true},{"key":"contractId","label":"العقد","type":"relation","relation":"contracts"},{"key":"managerId","label":"مدير المشروع","type":"relation","relation":"employees","list":true},{"key":"status","label":"الحالة","type":"select","list":true,"default":"planning","options":[{"value":"planning","label":"تخطيط","color":"slate"},{"value":"in_progress","label":"قيد التنفيذ","color":"blue"},{"value":"on_hold","label":"معلق","color":"amber"},{"value":"completed","label":"مكتمل","color":"green"},{"value":"cancelled","label":"ملغي","color":"red"}]},{"key":"budget","label":"الميزانية","type":"money","min":0},{"key":"startDate","label":"البداية","type":"date"},{"key":"dueDate","label":"التسليم","type":"date","list":true},{"key":"progress","label":"نسبة الإنجاز %","type":"percent","list":true,"min":0,"max":100},{"key":"description","label":"الوصف","type":"textarea"}]},"tasks":{"key":"tasks","label":"المهام","singular":"مهمة","icon":"✅","group":"ops","titleField":"title","searchFields":["title"],"statusField":"status","kanban":true,"sortField":"dueDate","read":["admin","manager","accountant","sales","employee"],"write":["admin","manager","accountant","sales","employee"],"ownField":"assigneeId","ownFor":["employee"],"fields":[{"key":"title","label":"المهمة","type":"text","required":true,"list":true},{"key":"projectId","label":"المشروع","type":"relation","relation":"projects","list":true},{"key":"assigneeId","label":"المسؤول","type":"relation","relation":"employees","list":true},{"key":"priority","label":"الأولوية","type":"select","list":true,"default":"medium","options":[{"value":"low","label":"منخفضة","color":"slate"},{"value":"medium","label":"متوسطة","color":"blue"},{"value":"high","label":"عالية","color":"orange"},{"value":"urgent","label":"عاجلة","color":"red"}]},{"key":"status","label":"الحالة","type":"select","list":true,"default":"todo","options":[{"value":"todo","label":"للتنفيذ","color":"slate"},{"value":"in_progress","label":"جاري العمل","color":"blue"},{"value":"review","label":"مراجعة","color":"amber"},{"value":"done","label":"تم","color":"green"}]},{"key":"dueDate","label":"موعد التسليم","type":"date","list":true},{"key":"description","label":"التفاصيل","type":"textarea"}]},"content":{"key":"content","label":"خطة المحتوى","singular":"محتوى","icon":"✍️","group":"marketing","titleField":"title","searchFields":["title","caption"],"statusField":"status","kanban":true,"sortField":"publishDate","read":["admin","manager","accountant","sales","employee"],"write":["admin","manager","employee"],"ownField":"assigneeId","ownFor":["employee"],"fields":[{"key":"title","label":"العنوان / الفكرة","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","list":true},{"key":"projectId","label":"المشروع","type":"relation","relation":"projects"},{"key":"platform","label":"المنصة","type":"select","list":true,"default":"instagram","options":[{"value":"facebook","label":"فيسبوك"},{"value":"instagram","label":"إنستجرام"},{"value":"tiktok","label":"تيك توك"},{"value":"snapchat","label":"سناب شات"},{"value":"x","label":"إكس"},{"value":"linkedin","label":"لينكدإن"},{"value":"youtube","label":"يوتيوب"},{"value":"google","label":"جوجل"},{"value":"meta","label":"ميتا (فيسبوك + إنستجرام)"},{"value":"website","label":"الموقع"}]},{"key":"type","label":"النوع","type":"select","list":true,"default":"post","options":[{"value":"post","label":"بوست"},{"value":"carousel","label":"كاروسيل"},{"value":"reel","label":"ريلز"},{"value":"story","label":"ستوري"},{"value":"video","label":"فيديو"},{"value":"article","label":"مقال"}]},{"key":"status","label":"الحالة","type":"select","list":true,"default":"idea","options":[{"value":"idea","label":"فكرة","color":"slate"},{"value":"writing","label":"كتابة","color":"indigo"},{"value":"design","label":"تصميم","color":"blue"},{"value":"review","label":"مراجعة العميل","color":"amber"},{"value":"approved","label":"معتمد","color":"teal"},{"value":"scheduled","label":"مجدول","color":"orange"},{"value":"published","label":"منشور","color":"green"}]},{"key":"publishDate","label":"تاريخ النشر","type":"date","list":true},{"key":"assigneeId","label":"المسؤول","type":"relation","relation":"employees"},{"key":"caption","label":"الكابشن / النص","type":"textarea"}]},"campaigns":{"key":"campaigns","label":"الحملات الإعلانية","singular":"حملة","icon":"📣","group":"marketing","titleField":"name","searchFields":["name"],"statusField":"status","sortField":"startDate","read":["admin","manager","accountant","sales"],"write":["admin","manager"],"fields":[{"key":"name","label":"اسم الحملة","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","list":true},{"key":"platform","label":"المنصة","type":"select","list":true,"default":"meta","options":[{"value":"facebook","label":"فيسبوك"},{"value":"instagram","label":"إنستجرام"},{"value":"tiktok","label":"تيك توك"},{"value":"snapchat","label":"سناب شات"},{"value":"x","label":"إكس"},{"value":"linkedin","label":"لينكدإن"},{"value":"youtube","label":"يوتيوب"},{"value":"google","label":"جوجل"},{"value":"meta","label":"ميتا (فيسبوك + إنستجرام)"},{"value":"website","label":"الموقع"}]},{"key":"objective","label":"الهدف","type":"select","default":"leads","options":[{"value":"awareness","label":"الوعي"},{"value":"traffic","label":"زيارات"},{"value":"engagement","label":"تفاعل"},{"value":"leads","label":"عملاء محتملين"},{"value":"messages","label":"رسائل"},{"value":"sales","label":"مبيعات"}]},{"key":"budget","label":"الميزانية","type":"money","list":true,"min":0},{"key":"spent","label":"المصروف","type":"money","list":true,"min":0},{"key":"startDate","label":"البداية","type":"date"},{"key":"endDate","label":"النهاية","type":"date"},{"key":"status","label":"الحالة","type":"select","list":true,"default":"draft","options":[{"value":"draft","label":"مسودة","color":"slate"},{"value":"active","label":"شغالة","color":"green"},{"value":"paused","label":"متوقفة","color":"amber"},{"value":"completed","label":"منتهية","color":"blue"}]},{"key":"impressions","label":"مرات الظهور","type":"number","min":0},{"key":"clicks","label":"النقرات","type":"number","min":0},{"key":"leadsCount","label":"العملاء المحتملين","type":"number","list":true,"min":0},{"key":"conversions","label":"التحويلات","type":"number","min":0}]},"invoices":{"key":"invoices","label":"الفواتير","singular":"فاتورة","icon":"🧾","group":"finance","titleField":"number","searchFields":["number"],"statusField":"status","sortField":"issueDate","read":["admin","manager","accountant"],"write":["admin","accountant"],"fields":[{"key":"number","label":"رقم الفاتورة","type":"text","required":true,"list":true},{"key":"clientId","label":"العميل","type":"relation","relation":"clients","required":true,"list":true},{"key":"contractId","label":"العقد","type":"relation","relation":"contracts"},{"key":"issueDate","label":"تاريخ الإصدار","type":"date","required":true,"list":true},{"key":"dueDate","label":"تاريخ الاستحقاق","type":"date","list":true},{"key":"amount","label":"المبلغ قبل الضريبة","type":"money","required":true,"min":0},{"key":"tax","label":"الضريبة","type":"money","min":0,"default":0},{"key":"total","label":"الإجمالي","type":"money","readOnly":true,"list":true},{"key":"paidAmount","label":"المدفوع","type":"money","readOnly":true,"list":true},{"key":"status","label":"الحالة","type":"select","list":true,"default":"draft","options":[{"value":"draft","label":"مسودة","color":"slate"},{"value":"sent","label":"مُرسلة","color":"blue"},{"value":"partial","label":"مدفوعة جزئيًا","color":"amber"},{"value":"paid","label":"مدفوعة","color":"green"},{"value":"overdue","label":"متأخرة","color":"red"},{"value":"cancelled","label":"ملغاة","color":"slate"}]},{"key":"notes","label":"ملاحظات","type":"textarea"}]},"payments":{"key":"payments","label":"التحصيلات","singular":"دفعة","icon":"💵","group":"finance","titleField":"reference","searchFields":["reference"],"sortField":"date","read":["admin","manager","accountant"],"write":["admin","accountant"],"fields":[{"key":"invoiceId","label":"الفاتورة","type":"relation","relation":"invoices","required":true,"list":true},{"key":"amount","label":"المبلغ","type":"money","required":true,"list":true,"min":0.01},{"key":"date","label":"التاريخ","type":"date","required":true,"list":true},{"key":"method","label":"طريقة الدفع","type":"select","list":true,"default":"bank","options":[{"value":"cash","label":"نقدي"},{"value":"bank","label":"تحويل بنكي"},{"value":"instapay","label":"إنستاباي"},{"value":"wallet","label":"محفظة إلكترونية"},{"value":"check","label":"شيك"},{"value":"card","label":"بطاقة"}]},{"key":"reference","label":"المرجع / رقم العملية","type":"text","list":true}]},"expenses":{"key":"expenses","label":"المصروفات","singular":"مصروف","icon":"💸","group":"finance","titleField":"description","searchFields":["description","vendor"],"statusField":"category","sortField":"date","read":["admin","manager","accountant"],"write":["admin","accountant"],"fields":[{"key":"description","label":"البيان","type":"text","required":true,"list":true},{"key":"category","label":"التصنيف","type":"select","list":true,"default":"other","options":[{"value":"rent","label":"إيجار","color":"indigo"},{"value":"ads","label":"ميزانيات إعلانية","color":"orange"},{"value":"software","label":"برامج واشتراكات","color":"blue"},{"value":"utilities","label":"مرافق وإنترنت","color":"teal"},{"value":"equipment","label":"أجهزة ومعدات","color":"slate"},{"value":"freelancers","label":"فريلانسرز","color":"amber"},{"value":"marketing","label":"تسويق للشركة","color":"green"},{"value":"salaries","label":"رواتب","color":"red"},{"value":"other","label":"أخرى","color":"slate"}]},{"key":"amount","label":"المبلغ","type":"money","required":true,"list":true,"min":0.01},{"key":"date","label":"التاريخ","type":"date","required":true,"list":true},{"key":"vendor","label":"المورد / الجهة","type":"text","list":true},{"key":"method","label":"طريقة الدفع","type":"select","default":"bank","options":[{"value":"cash","label":"نقدي"},{"value":"bank","label":"تحويل بنكي"},{"value":"instapay","label":"إنستاباي"},{"value":"wallet","label":"محفظة إلكترونية"},{"value":"check","label":"شيك"},{"value":"card","label":"بطاقة"}]}]},"employees":{"key":"employees","label":"الموظفين","singular":"موظف","icon":"🧑‍💼","group":"hr","titleField":"name","searchFields":["name","jobTitle","phone","email"],"statusField":"status","read":["admin","manager","accountant"],"write":["admin","manager"],"fields":[{"key":"name","label":"الاسم","type":"text","required":true,"list":true},{"key":"jobTitle","label":"المسمى الوظيفي","type":"text","list":true},{"key":"department","label":"القسم","type":"select","list":true,"default":"operations","options":[{"value":"management","label":"الإدارة"},{"value":"sales","label":"المبيعات"},{"value":"accounts","label":"الحسابات"},{"value":"media_buying","label":"الميديا باينج"},{"value":"content","label":"المحتوى"},{"value":"design","label":"التصميم"},{"value":"video","label":"الفيديو والمونتاج"},{"value":"social","label":"السوشيال ميديا"},{"value":"operations","label":"التشغيل"}]},{"key":"phone","label":"الهاتف","type":"phone"},{"key":"email","label":"البريد","type":"email"},{"key":"hireDate","label":"تاريخ التعيين","type":"date"},{"key":"baseSalary","label":"الراتب الأساسي","type":"money","list":true,"min":0},{"key":"allowances","label":"البدلات","type":"money","min":0},{"key":"commissionRate","label":"نسبة العمولة %","type":"percent","min":0,"max":100},{"key":"status","label":"الحالة","type":"select","list":true,"default":"active","options":[{"value":"active","label":"على رأس العمل","color":"green"},{"value":"leave","label":"إجازة","color":"amber"},{"value":"terminated","label":"منتهي","color":"red"}]}]},"payroll":{"key":"payroll","label":"الرواتب","singular":"مسير راتب","icon":"🏦","group":"hr","titleField":"month","searchFields":["month"],"statusField":"status","sortField":"month","read":["admin","accountant"],"write":["admin","accountant"],"fields":[{"key":"employeeId","label":"الموظف","type":"relation","relation":"employees","required":true,"list":true},{"key":"month","label":"الشهر","type":"month","required":true,"list":true},{"key":"baseSalary","label":"الأساسي","type":"money","list":true,"min":0},{"key":"allowances","label":"البدلات","type":"money","min":0},{"key":"commissions","label":"العمولات","type":"money","list":true,"min":0},{"key":"bonuses","label":"مكافآت","type":"money","min":0},{"key":"deductions","label":"خصومات","type":"money","list":true,"min":0},{"key":"net","label":"صافي الراتب","type":"money","readOnly":true,"list":true},{"key":"status","label":"الحالة","type":"select","list":true,"default":"draft","options":[{"value":"draft","label":"مسودة","color":"slate"},{"value":"approved","label":"معتمد","color":"blue"},{"value":"paid","label":"تم الصرف","color":"green"}]}]},"commissions":{"key":"commissions","label":"العمولات","singular":"عمولة","icon":"🏅","group":"hr","titleField":"month","searchFields":["month","notes"],"statusField":"status","sortField":"month","read":["admin","manager","accountant","sales"],"write":["admin","accountant"],"ownField":"employeeId","ownFor":["sales"],"fields":[{"key":"employeeId","label":"الموظف","type":"relation","relation":"employees","required":true,"list":true},{"key":"contractId","label":"العقد","type":"relation","relation":"contracts","list":true},{"key":"baseAmount","label":"قيمة الأساس","type":"money","min":0},{"key":"rate","label":"النسبة %","type":"percent","list":true,"min":0,"max":100},{"key":"amount","label":"قيمة العمولة","type":"money","readOnly":true,"list":true},{"key":"month","label":"شهر الاستحقاق","type":"month","required":true,"list":true},{"key":"status","label":"الحالة","type":"select","list":true,"default":"pending","options":[{"value":"pending","label":"قيد المراجعة","color":"amber"},{"value":"approved","label":"معتمدة","color":"blue"},{"value":"paid","label":"مصروفة","color":"green"},{"value":"rejected","label":"مرفوضة","color":"red"}]},{"key":"notes","label":"ملاحظات","type":"textarea"}]}},"GROUPS":[{"key":"crm","label":"العملاء والمبيعات"},{"key":"ops","label":"التشغيل"},{"key":"marketing","label":"المحتوى والإعلانات"},{"key":"finance","label":"الحسابات"},{"key":"hr","label":"الموارد البشرية"},{"key":"system","label":"النظام"}]};
+const ENTITIES = CONFIG.ENTITIES, GROUPS = CONFIG.GROUPS;
+let KEYS = [];
 const LOGO = '<svg width="36" height="36" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#11131f"/><path d="M16 44 L30 20 L36 32 L42 24 L50 44 Z" fill="#ff5a1f"/><circle cx="44" cy="18" r="4" fill="#fff"/></svg>';
 const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const TZ = "Africa/Cairo";
@@ -145,33 +162,118 @@ const optLabel = (f, v) => (v === null || v === undefined || v === "" ? "—" : 
 const optColor = (f, v) => f?.options?.find((o) => o.value === v)?.color ?? "slate";
 const badge = (f, v) => (v ? `<span class="badge c-${optColor(f, v)}">${esc(optLabel(f, v))}</span>` : '<span class="sub">—</span>');
 
-// ---------- store (localStorage) ----------
-const STORE_KEY = "tafra_os_v1";
-let DB;
-function blankDb() { const t = {}; KEYS.forEach((k) => (t[k] = [])); return { v: 1, seq: 0, tables: t, activity: [] }; }
-function load() {
-  try { DB = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { DB = null; }
-  if (!DB || !DB.tables) { DB = blankDb(); seed(); save(); }
-  KEYS.forEach((k) => (DB.tables[k] ||= []));
-}
-function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
-  catch { toast("تعذر الحفظ: مساحة التخزين ممتلئة — صدّر نسخة احتياطية"); }
-}
-const rows = (k) => DB.tables[k];
-const byId = (k, id) => DB.tables[k].find((r) => r.id === id);
-const nextId = () => ++DB.seq;
+// ---------- extra modules (only in the Supabase version) ----------
+GROUPS.forEach((g) => { if (g.key === "system") g.label = "النظام"; });
+ENTITIES.client_accounts = {
+  key: "client_accounts", label: "حسابات العملاء", singular: "حساب عميل", icon: "🔑", group: "crm",
+  titleField: "platform", searchFields: ["username", "url", "notes"], statusField: "platform",
+  read: ["admin"], write: ["admin"],
+  fields: [
+    { key: "clientId", label: "العميل", type: "relation", relation: "clients", required: true, list: true },
+    { key: "platform", label: "المنصة", type: "select", list: true, default: "facebook", options: [
+      ["facebook","فيسبوك","blue"],["instagram","إنستجرام","orange"],["tiktok","تيك توك","slate"],["snapchat","سناب شات","amber"],
+      ["x","إكس","slate"],["linkedin","لينكدإن","indigo"],["youtube","يوتيوب","red"],["meta_business","Meta Business / الإعلانات","blue"],
+      ["google_ads","Google Ads","green"],["tiktok_ads","TikTok Ads","slate"],["gmail","Gmail / بريد","red"],["website","الموقع / الاستضافة","teal"],["other","أخرى","slate"]
+    ].map(([value, label, color]) => ({ value, label, color })) },
+    { key: "username", label: "اسم الدخول / الإيميل / الرقم", type: "text", list: true },
+    { key: "password", label: "الباسورد", type: "secret", list: true },
+    { key: "url", label: "رابط الصفحة / الحساب", type: "text", list: true },
+    { key: "twoFactor", label: "كود التحقق (2FA) عند", type: "text", list: true },
+    { key: "notes", label: "ملاحظات", type: "textarea" },
+  ],
+};
+ENTITIES.users = {
+  key: "users", label: "المستخدمين والصلاحيات", singular: "مستخدم", icon: "🔐", group: "system",
+  titleField: "name", searchFields: ["name", "email"], statusField: "role", read: ["admin"], write: ["admin"], noCreate: true,
+  fields: [
+    { key: "name", label: "الاسم", type: "text", required: true, list: true },
+    { key: "email", label: "البريد", type: "email", readOnly: true, list: true },
+    { key: "role", label: "الدور", type: "select", list: true, default: "employee", options: [["admin","مدير النظام","red"],["manager","مدير","indigo"],["accountant","محاسب","teal"],["sales","مبيعات","orange"],["employee","موظف","slate"]].map(([value, label, color]) => ({ value, label, color })) },
+    { key: "employeeId", label: "ملف الموظف المرتبط", type: "relation", relation: "employees", list: true },
+    { key: "active", label: "مفعّل (يقدر يدخل)", type: "boolean", list: true },
+  ],
+};
+const ROLE_LABEL = { admin: "مدير النظام", manager: "مدير", accountant: "محاسب", sales: "مبيعات", employee: "موظف" };
+const TABLE = (k) => (k === "users" ? "profiles" : k);
+const SELECT = { client_accounts: "id,clientId,platform,username,url,twoFactor,notes,hasPassword,passwordUpdatedAt,createdAt" };
+
+// ---------- Supabase store ----------
+const AUTH_HASH = new URLSearchParams(location.hash.slice(1));
+const AUTH_TYPE = AUTH_HASH.get("type");
+const AUTH_ERROR = AUTH_HASH.get("error_description");
+const SB = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" } });
+let ME = null, DB = { tables: {}, activity: [] }, lastLoad = 0;
+const canRead = (k) => !!ME && ENTITIES[k].read.includes(ME.role);
+const canWrite = (k) => !!ME && ENTITIES[k].write.includes(ME.role);
+const isFinance = () => ["admin", "manager", "accountant"].includes(ME?.role);
+const rows = (k) => DB.tables[k] || [];
+const byId = (k, id) => rows(k).find((r) => r.id === id);
 function titleOf(k, id) { const r = byId(k, id); return r ? (r[ENTITIES[k].titleField] ?? `#${id}`) : (id ? `#${id}` : "—"); }
-function log(action, k, r) {
-  DB.activity.unshift({ id: nextId(), action, entity: k, summary: `${ENTITIES[k].singular}: ${r[ENTITIES[k].titleField] ?? "#" + r.id}`, at: new Date().toISOString() });
-  DB.activity.length = Math.min(DB.activity.length, 200);
+
+function errMsg(e) {
+  const m = String(e?.message || e || "");
+  if (e?.code === "23505" || /duplicate key/i.test(m)) return "هذه القيمة مسجلة من قبل (مكررة)";
+  if (e?.code === "23503" || /foreign key/i.test(m)) return "لا يمكن تنفيذ العملية لوجود سجلات مرتبطة";
+  if (e?.code === "42501" || /row-level security|permission denied/i.test(m)) return "ليس لديك صلاحية لهذا الإجراء";
+  if (/Failed to fetch|NetworkError/i.test(m)) return "تعذر الاتصال بالسيرفر — تحقق من الإنترنت";
+  return m || "حدث خطأ غير متوقع";
+}
+async function fetchAll(k) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await SB.from(TABLE(k)).select(SELECT[k] || "*").order("id").range(from, from + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
+}
+async function loadAll() {
+  const keys = KEYS.filter(canRead);
+  const res = await Promise.all(keys.map((k) => fetchAll(k)));
+  const t = {}; KEYS.forEach((k) => (t[k] = []));
+  keys.forEach((k, i) => (t[k] = res[i]));
+  if (!canRead("employees")) { const { data } = await SB.rpc("employee_names"); t.employees = data || []; }
+  DB.tables = t;
+  if (["admin", "manager"].includes(ME.role)) {
+    const { data } = await SB.from("activity").select("*").order("id", { ascending: false }).limit(30);
+    DB.activity = data || [];
+  } else DB.activity = [];
+  lastLoad = Date.now();
+}
+function splitSecret(k, data) {
+  if (k !== "client_accounts") return [data, undefined];
+  const { password, ...rest } = data; return [rest, password];
+}
+async function createRec(k, data) {
+  const [row, pw] = splitSecret(k, data);
+  const { data: r, error } = await SB.from(TABLE(k)).insert(row).select(SELECT[k] || "*").single();
+  if (error) throw error;
+  if (pw) { const { error: e2 } = await SB.rpc("set_account_password", { p_id: r.id, p_password: pw }); if (e2) throw e2; }
+  await loadAll(); return r;
+}
+async function updateRec(k, id, data) {
+  const [row, pw] = splitSecret(k, data);
+  if (k === "users") delete row.email;
+  if (Object.keys(row).length) { const { error } = await SB.from(TABLE(k)).update(row).eq("id", id); if (error) throw error; }
+  if (pw) { const { error: e2 } = await SB.rpc("set_account_password", { p_id: id, p_password: pw }); if (e2) throw e2; }
+  await loadAll();
+}
+async function deleteRec(k, id) {
+  const { error } = await SB.from(TABLE(k)).delete().eq("id", id);
+  if (error) return errMsg(error);
+  await loadAll(); return null;
+}
+async function generatePayroll(month) {
+  const { data, error } = await SB.rpc("generate_payroll", { p_month: month });
+  if (error) throw error;
+  await loadAll(); return data;
 }
 
 // ---------- validation ----------
 function validate(e, input) {
   const out = {}, errors = {};
   for (const f of ENTITIES[e].fields) {
-    if (f.readOnly) continue;
+    if (f.readOnly || f.type === "secret") continue;
     let v = input[f.key];
     if (typeof v === "string") v = v.trim();
     const empty = v === "" || v === null || v === undefined;
@@ -199,122 +301,16 @@ function validate(e, input) {
   return { data: out, errors };
 }
 
-// ---------- business rules ----------
-function derive(e, r) {
-  if (e === "invoices") r.total = r2(n0(r.amount) + n0(r.tax));
-  if (e === "payroll") r.net = r2(n0(r.baseSalary) + n0(r.allowances) + n0(r.commissions) + n0(r.bonuses) - n0(r.deductions));
-  if (e === "commissions") r.amount = r2((n0(r.baseAmount) * n0(r.rate)) / 100);
-  if (e === "projects" && r.status === "completed") r.progress = 100;
-}
-function invoiceStatus(cur, total, paid, due) {
-  const t = today();
-  if (cur === "cancelled") return "cancelled";
-  if (total > 0 && paid >= total - 0.005) return "paid";
-  if (paid > 0) return due && due < t ? "overdue" : "partial";
-  if (cur === "draft") return "draft";
-  if (due && due < t) return "overdue";
-  return ["paid", "partial", "overdue"].includes(cur) ? "sent" : cur;
-}
-function recalcInvoice(id) {
-  const inv = byId("invoices", id); if (!inv) return;
-  inv.paidAmount = r2(rows("payments").filter((p) => p.invoiceId === id).reduce((a, p) => a + n0(p.amount), 0));
-  inv.status = invoiceStatus(inv.status, inv.total, inv.paidAmount, inv.dueDate);
-}
-function afterSave(e, r, prev) {
-  if (e === "payments") { recalcInvoice(r.invoiceId); if (prev && prev.invoiceId !== r.invoiceId) recalcInvoice(prev.invoiceId); }
-  if (e === "invoices") recalcInvoice(r.id);
-  if (e === "contracts" && r.status === "active" && r.salesEmployeeId && prev?.status !== "active") {
-    const emp = byId("employees", r.salesEmployeeId);
-    if (emp && emp.commissionRate && !rows("commissions").some((c) => c.contractId === r.id && c.employeeId === emp.id)) {
-      const c = { id: nextId(), employeeId: emp.id, contractId: r.id, baseAmount: n0(r.value), rate: emp.commissionRate, month: (r.startDate || today()).slice(0, 7), status: "pending", notes: `عمولة تلقائية على العقد ${r.number}`, createdAt: new Date().toISOString() };
-      derive("commissions", c); rows("commissions").push(c);
-    }
-  }
-  if (e === "payroll" && r.status === "paid" && prev?.status !== "paid") {
-    rows("commissions").forEach((c) => { if (c.employeeId === r.employeeId && c.month === r.month && c.status === "approved") c.status = "paid"; });
-  }
-}
-function createRec(e, data) { const r = { id: nextId(), ...data, createdAt: new Date().toISOString() }; derive(e, r); rows(e).push(r); afterSave(e, r, null); log("create", e, r); save(); return r; }
-function updateRec(e, id, data) { const r = byId(e, id), prev = { ...r }; Object.assign(r, data); derive(e, r); afterSave(e, r, prev); log("update", e, r); save(); return r; }
-function refsTo(e, id) {
-  let n = 0;
-  for (const k of KEYS) for (const f of ENTITIES[k].fields) if (f.relation === e) n += rows(k).filter((x) => x[f.key] === id).length;
-  return n;
-}
-function deleteRec(e, id) {
-  const r = byId(e, id);
-  if (["clients", "invoices", "employees", "contracts", "projects"].includes(e) && refsTo(e, id)) return "لا يمكن الحذف لوجود سجلات مرتبطة بهذا العنصر";
-  DB.tables[e] = rows(e).filter((x) => x.id !== id);
-  if (e === "payments") recalcInvoice(r.invoiceId);
-  log("delete", e, r); save(); return null;
-}
-function generatePayroll(month) {
-  const have = new Set(rows("payroll").filter((p) => p.month === month).map((p) => p.employeeId));
-  let created = 0, skipped = 0;
-  for (const emp of rows("employees").filter((x) => x.status === "active")) {
-    if (have.has(emp.id)) { skipped++; continue; }
-    const commissions = rows("commissions").filter((c) => c.employeeId === emp.id && c.month === month && c.status === "approved").reduce((a, c) => a + c.amount, 0);
-    const r = { id: nextId(), employeeId: emp.id, month, baseSalary: emp.baseSalary, allowances: emp.allowances, commissions, bonuses: 0, deductions: 0, status: "draft", createdAt: new Date().toISOString() };
-    derive("payroll", r); rows("payroll").push(r); created++;
-  }
-  save(); return { created, skipped };
-}
-
-// ---------- demo data ----------
-function seed() {
-  let s = 42; const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
-  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => Math.floor(a + rnd() * (b - a + 1));
-  const T = DB.tables, add = (k, o) => { const r = { id: nextId(), ...o, createdAt: new Date().toISOString() }; derive(k, r); T[k].push(r); return r; };
-  const dim = (m, d) => { const x = `${m}-${String(Math.min(28, d)).padStart(2, "0")}`; return x > today() ? today() : x; };
-  const emps = [["أحمد سامي","المدير التنفيذي","management",45000,5000,0],["منة الله حسن","مديرة الحسابات","management",28000,2000,0],["كريم عادل","مسؤول مبيعات أول","sales",15000,1500,5],["سارة محمود","مسؤولة مبيعات","sales",12000,1000,5],["محمد طارق","محاسب","accounts",14000,1000,0],["يوسف إبراهيم","ميديا باير","media_buying",18000,1500,0],["نور الهدى علي","كونتنت رايتر","content",11000,800,0],["عمر خالد","جرافيك ديزاينر","design",13000,800,0],["ريم أشرف","سوشيال ميديا سبيشاليست","social",12000,800,0],["حسام وليد","مونتير / موشن جرافيك","video",14000,800,0]]
-    .map(([name, jobTitle, department, baseSalary, allowances, commissionRate], i) => add("employees", { name, jobTitle, department, baseSalary, allowances, commissionRate, phone: "010" + String(10000000 + i * 734521).slice(0, 8), hireDate: addDays(-int(120, 900)), status: "active" }));
-  const E = (i) => emps[i].id;
-  const cd = [["م. هشام فؤاد","أفورا للتطوير العقاري","real_estate"],["أ. دينا رأفت","مطاعم بيت الشام","restaurants"],["د. وائل منصور","عيادات سمايل دنتال","medical"],["أ. شريف جمال","أكاديمية المستقبل","education"],["أ. لمياء صبري","لومي فاشون","fashion"],["م. طارق عزت","ريفيرا هايتس","real_estate"],["أ. أيمن رشدي","كافيه بن وحكاية","restaurants"],["د. هالة شوقي","مركز رويال للتجميل","medical"],["أ. باسم نبيل","سوبر ماركت الخير","retail"],["أ. مروة عاطف","تكنو سوليوشنز","services"],["م. عصام فاروق","النخبة للمقاولات","real_estate"],["أ. سلمى يحيى","بيبي كير","retail"]];
-  const clients = cd.map(([name, company, industry], i) => add("clients", { name, company, industry, phone: "012" + String(20000000 + i * 913377).slice(0, 8), email: `client${i + 1}@example.com`, source: pick(["referral","ads","social","website","cold"]), status: i < 9 ? "active" : i === 9 ? "prospect" : i === 10 ? "paused" : "churned", accountManagerId: pick([E(1), E(8), E(5)]), notes: null }));
-  const C = (i) => clients[i].id;
-  const lt = ["باقة سوشيال ميديا شهرية","حملة إطلاق مشروع جديد","تصوير فيديو إعلاني","إدارة إعلانات ميتا","هوية بصرية كاملة","حملة رمضان","تصميم موقع إلكتروني","باقة محتوى + إعلانات","SEO وتحسين ظهور","تغطية فعالية"];
-  const st = ["new","contacted","meeting","proposal","negotiation","won","lost"];
-  for (let i = 0; i < 18; i++) add("leads", { title: `${pick(lt)} — ${pick(cd)[1]}`, clientId: rnd() > 0.4 ? C(int(0, 11)) : null, contactName: pick(["أ. محمد","أ. هبة","م. علي","د. رانيا","أ. خالد"]), phone: "011" + String(30000000 + i * 51113).slice(0, 8), source: pick(["referral","ads","social","website","cold"]), stage: st[i % 7], value: int(8, 120) * 1000, ownerId: i % 2 ? E(2) : E(3), expectedClose: addDays(int(-10, 45)), notes: null });
-  const contracts = [];
-  for (let i = 0; i < 10; i++) { const so = -int(10, 170); contracts.push(add("contracts", { number: `TF-${today().slice(0, 4)}-${String(i + 1).padStart(3, "0")}`, title: pick(["إدارة سوشيال ميديا","حملات إعلانية ممولة","إنتاج فيديو","هوية بصرية","باقة تسويق متكاملة"]), clientId: C(i % 9), type: pick(["retainer","retainer","project","campaign","production"]), value: int(90, 360) * 1000, startDate: addDays(so), endDate: addDays(so + int(90, 365)), status: i < 7 ? "active" : i === 7 ? "draft" : "completed", salesEmployeeId: i % 2 ? E(2) : E(3), notes: null })); }
-  contracts.filter((c) => c.status !== "draft").forEach((ct) => { const m = ct.startDate.slice(0, 7); add("commissions", { employeeId: ct.salesEmployeeId, contractId: ct.id, baseAmount: ct.value, rate: 5, month: m, status: m < thisMonth() ? "paid" : "approved", notes: `عمولة على العقد ${ct.number}` }); });
-  const pn = ["حملة إطلاق كمبوند ريفيرا","إدارة صفحات بيت الشام","تصوير منيو جديد","حملة العودة للمدارس","كوليكشن الصيف — لومي","هوية بصرية تكنو سوليوشنز","حملة سمايل دنتال","محتوى رمضان — بن وحكاية"], ps = ["in_progress","in_progress","completed","in_progress","planning","on_hold","in_progress","completed"];
-  const projects = pn.map((name, i) => add("projects", { name, clientId: C([5,1,1,3,4,9,2,6][i]), contractId: contracts[i].id, managerId: pick([E(1), E(5), E(8)]), status: ps[i], budget: int(20, 150) * 1000, startDate: addDays(-int(20, 90)), dueDate: addDays(int(-5, 60)), progress: ps[i] === "completed" ? 100 : ps[i] === "planning" ? 5 : int(20, 85), description: null }));
-  const tt = ["كتابة كابشنات الأسبوع","تصميم 6 بوستات","مونتاج ريلز","إعداد تقرير أداء الحملة","اجتماع مع العميل","تعديلات التصميم","رفع الإعلانات وضبط الاستهداف","جلسة تصوير","مراجعة خطة المحتوى","تحليل المنافسين"];
-  for (let i = 0; i < 32; i++) add("tasks", { title: pick(tt), projectId: projects[i % 8].id, assigneeId: E(pick([5,6,7,8,9,6])), priority: pick(["low","medium","medium","high","urgent"]), status: ["todo","in_progress","review","done"][i % 4], dueDate: addDays(int(-6, 20)), description: null });
-  const cs = ["idea","writing","design","review","approved","scheduled","published"];
-  for (let i = 0; i < 30; i++) { const off = int(-10, 21); add("content", { title: pick(["عرض الأسبوع","نصيحة اليوم","خلف الكواليس","آراء العملاء","إطلاق منتج","مسابقة","فيديو تعريفي","إنفوجراف"]), clientId: C(int(0, 8)), projectId: rnd() > 0.5 ? projects[int(0, 7)].id : null, platform: pick(["instagram","facebook","tiktok","linkedin","x","youtube"]), type: pick(["post","carousel","reel","story","video"]), status: off < 0 ? "published" : cs[i % 6], publishDate: addDays(off), assigneeId: E(pick([6,7,8,9])), caption: "نص مبدئي للكابشن…" }); }
-  for (let i = 0; i < 9; i++) { const budget = int(15, 120) * 1000, spent = Math.round(budget * (i < 5 ? 0.3 + rnd() * 0.6 : 1)), impressions = spent * int(6, 14), clicks = Math.round(impressions * (0.008 + rnd() * 0.02)), leadsCount = Math.round(clicks * (0.03 + rnd() * 0.05));
-    add("campaigns", { name: pick(["Lead Gen","إطلاق","Retargeting","Awareness","Messages"]) + ` — ${cd[i][1]}`, clientId: C(i), platform: pick(["meta","meta","tiktok","google","snapchat"]), objective: pick(["leads","messages","awareness","traffic","sales"]), budget, spent, startDate: addDays(-int(5, 60)), endDate: addDays(int(5, 40)), status: i < 5 ? "active" : i < 7 ? "completed" : i === 7 ? "paused" : "draft", impressions, clicks, leadsCount, conversions: Math.round(leadsCount * 0.15) }); }
-  let inv = 1;
-  for (let m = -5; m <= 0; m++) {
-    const month = monthShift(thisMonth(), m);
-    for (const ct of contracts.filter((x) => x.status !== "draft")) {
-      if (rnd() < 0.25) continue;
-      const amount = Math.round(ct.value / int(2, 4) / 100) * 100, tax = Math.round(amount * 0.14), dueDate = `${month}-${String(int(15, 28)).padStart(2, "0")}`;
-      const ratio = m < -1 ? (rnd() < 0.9 ? 1 : 0.5) : m === -1 ? pick([1, 0.5, 0]) : pick([1, 0, 0]);
-      const iv = add("invoices", { number: `INV-${String(inv++).padStart(4, "0")}`, clientId: ct.clientId, contractId: ct.id, issueDate: dim(month, int(1, 10)), dueDate, amount, tax, paidAmount: 0, status: "sent", notes: null });
-      const paid = r2(iv.total * ratio);
-      if (paid > 0) add("payments", { invoiceId: iv.id, amount: paid, date: dim(month, int(12, 28)), method: pick(["bank","instapay","cash","check"]), reference: `TRX-${int(100000, 999999)}` });
-      recalcInvoice(iv.id);
-    }
-    const ex = [["rent","إيجار المكتب",25000,"المالك"],["utilities","إنترنت وكهرباء",int(3000, 4500),"WE / الكهرباء"],["software","اشتراكات Adobe و Canva",int(6000, 9000),"Adobe"],["freelancers","فريلانسرز تصوير ومونتاج",int(5000, 15000),"فريلانسرز"]];
-    if (rnd() > 0.5) ex.push(["equipment","معدات تصوير / أجهزة",int(8000, 30000),"B.Tech"]);
-    ex.forEach(([category, description, amount, vendor]) => add("expenses", { category, description, amount, vendor, date: dim(month, int(1, 28)), method: "bank" }));
-    if (m < 0) emps.forEach((e) => { const commissions = T.commissions.filter((c) => c.employeeId === e.id && c.month === month).reduce((a, c) => a + c.amount, 0); add("payroll", { employeeId: e.id, month, baseSalary: e.baseSalary, allowances: e.allowances, commissions, bonuses: rnd() > 0.85 ? 1000 : 0, deductions: rnd() > 0.9 ? 500 : 0, status: "paid" }); });
-  }
-}
-
 // ---------- shell ----------
 function renderNav() {
   const h = location.hash || "#/";
   const link = (href, label, icon) => `<a class="nl ${h === href || (href !== "#/" && h.startsWith(href)) ? "on" : ""}" href="${href}"><span aria-hidden="true">${icon}</span>${label}</a>`;
-  let out = `<div>${link("#/", "لوحة التحكم", "◧")}${link("#/reports", "التقارير", "📊")}</div>`;
+  let out = `<div>${link("#/", "لوحة التحكم", "◧")}${isFinance() ? link("#/reports", "التقارير", "📊") : ""}</div>`;
   for (const g of GROUPS) {
-    const items = KEYS.filter((k) => ENTITIES[k].group === g.key);
+    const items = KEYS.filter((k) => ENTITIES[k].group === g.key && canRead(k));
     if (items.length) out += `<div class="ng"><p>${g.label}</p>${items.map((k) => link(`#/m/${k}`, ENTITIES[k].label, ENTITIES[k].icon)).join("")}</div>`;
   }
-  out += `<div class="ng">${link("#/settings", "الإعدادات والنسخ الاحتياطي", "⚙️")}</div>`;
+  if (ME.role === "admin") out += `<div class="ng">${link("#/settings", "النسخ الاحتياطي", "⚙️")}</div>`;
   $("#nav").innerHTML = out;
 }
 let toastT;
@@ -347,7 +343,7 @@ function financeSeries(count) {
 
 // ---------- dashboard ----------
 function viewDashboard() {
-  const t = today(), wk = addDays(7), series = financeSeries(6), cur = series.at(-1);
+  const t = today(), wk = addDays(7), fin = canRead("payments"), series = fin ? financeSeries(6) : [], cur = series.at(-1);
   const open = rows("invoices").filter((i) => !["draft", "cancelled", "paid"].includes(i.status));
   const receivables = open.reduce((a, i) => a + n0(i.total) - n0(i.paidAmount), 0);
   const overdue = open.filter((i) => i.dueDate && i.dueDate < t).sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 6);
@@ -357,33 +353,36 @@ function viewDashboard() {
   const newContracts = rows("contracts").filter((c) => c.status === "active" && c.startDate?.startsWith(t.slice(0, 7)));
   const upcoming = rows("content").filter((c) => c.publishDate >= t && c.status !== "published").sort((a, b) => a.publishDate.localeCompare(b.publishDate)).slice(0, 6);
   const urgent = rows("tasks").filter((x) => x.status !== "done").sort((a, b) => (a.dueDate || "9").localeCompare(b.dueDate || "9")).slice(0, 7);
-  const ACT = { create: "إضافة", update: "تعديل", delete: "حذف" };
+  const ACT = { create: "إضافة", update: "تعديل", delete: "حذف", reveal: "🔑" };
+  const kpis2 = [
+    kpi("عملاء نشطين", rows("clients").filter((c) => c.status === "active").length),
+    kpi("مشروعات جارية", rows("projects").filter((p) => ["planning", "in_progress"].includes(p.status)).length),
+    kpi(ME.role === "employee" ? "مهامي المتأخرة" : "مهام متأخرة", rows("tasks").filter((x) => x.status !== "done" && x.dueDate && x.dueDate < t).length, { tone: "bad" }),
+    kpi("محتوى خلال 7 أيام", rows("content").filter((c) => c.publishDate >= t && c.publishDate <= wk).length),
+    canRead("campaigns") ? kpi("حملات شغالة", active.length, { hint: `مصروف ${money(active.reduce((a, c) => a + n0(c.spent), 0))}` }) : "",
+  ].filter(Boolean);
+  const hour = +new Intl.DateTimeFormat("en-US", { hour: "numeric", hour12: false, timeZone: TZ }).format(new Date());
   return `
-  <div class="hdr"><div><p class="sub" style="margin:0">${new Date().getHours() < 12 ? "صباح الخير" : "مساء الخير"} 👋</p><h1>لوحة التحكم</h1></div><span class="sub">${fdate(t)}</span></div>
-  <div class="grid g4">
+  <div class="hdr"><div><p class="sub" style="margin:0">${hour < 12 ? "صباح الخير" : "مساء الخير"} 👋</p><h1>${esc(ME.name)}</h1></div><span class="sub">${fdate(t)}</span></div>
+  ${fin ? `<div class="grid g4" style="margin-bottom:16px">
     ${kpi("التحصيل هذا الشهر", cur.revenue, { money: 1, tone: "good" })}
     ${kpi("المصروفات هذا الشهر", cur.expenses, { money: 1, hint: "شاملة الرواتب المصروفة" })}
     ${kpi("صافي الربح هذا الشهر", cur.profit, { money: 1, tone: cur.profit >= 0 ? "good" : "bad" })}
     ${kpi("مستحقات لدى العملاء", receivables, { money: 1, tone: "br" })}
-  </div>
-  <div class="grid g5" style="margin-top:16px">
-    ${kpi("عملاء نشطين", rows("clients").filter((c) => c.status === "active").length)}
-    ${kpi("مشروعات جارية", rows("projects").filter((p) => ["planning", "in_progress"].includes(p.status)).length)}
-    ${kpi("مهام متأخرة", rows("tasks").filter((x) => x.status !== "done" && x.dueDate && x.dueDate < t).length, { tone: "bad" })}
-    ${kpi("محتوى خلال 7 أيام", rows("content").filter((c) => c.publishDate >= t && c.publishDate <= wk).length)}
-    ${kpi("حملات شغالة", active.length, { hint: `مصروف ${money(active.reduce((a, c) => a + n0(c.spent), 0))}` })}
-  </div>
+  </div>` : ""}
+  <div class="grid g${kpis2.length}">${kpis2.join("")}</div>
   <div class="grid g3" style="margin-top:24px">
-    ${section("الإيرادات مقابل المصروفات (آخر 6 شهور)", bars(series.map((m) => ({ label: MONTHS[+m.month.slice(5) - 1], values: [m.revenue, m.expenses] })), [{ name: "التحصيل", color: "#ff5a1f" }, { name: "المصروفات", color: "#2a2e44" }]), "", "span2")}
-    ${section("خط المبيعات", `<div class="grid g2" style="margin-bottom:16px"><div style="background:var(--paper);border-radius:12px;padding:12px"><div class="sub">قيمة الفرص المفتوحة</div><b>${money(leadsOpen.reduce((a, l) => a + n0(l.value), 0))}</b></div><div style="background:var(--paper);border-radius:12px;padding:12px"><div class="sub">عقود جديدة هذا الشهر</div><b>${newContracts.length} · ${money(newContracts.reduce((a, c) => a + n0(c.value), 0))}</b></div></div>
-      <ul class="list">${stageF.options.map((o) => { const ls = rows("leads").filter((l) => l.stage === o.value); return `<li style="padding:6px 0;border:0"><span class="badge c-${o.color}">${o.label}</span><span class="sub" style="color:#475569">${ls.length} · ${money(ls.reduce((a, l) => a + n0(l.value), 0))}</span></li>`; }).join("")}</ul>`, `<a href="#/m/leads">عرض الكل</a>`)}
-    ${section("أقرب المهام المفتوحة", urgent.length ? `<ul class="list">${urgent.map((x) => `<li><div style="min-width:0"><div style="font-size:14px;font-weight:500">${esc(x.title)}</div><div class="sub">${esc(titleOf("employees", x.assigneeId))} · ${fdate(x.dueDate)}</div></div><div style="display:flex;gap:4px">${badge(tpF, x.priority)}${badge(tsF, x.status)}</div></li>`).join("")}</ul>` : empty("لا توجد مهام مفتوحة 🎉"), `<a href="#/m/tasks">كل المهام</a>`)}
+    ${fin ? section("الإيرادات مقابل المصروفات (آخر 6 شهور)", bars(series.map((m) => ({ label: MONTHS[+m.month.slice(5) - 1], values: [m.revenue, m.expenses] })), [{ name: "التحصيل", color: "#ff5a1f" }, { name: "المصروفات", color: "#2a2e44" }]), "", "span2") : ""}
+    ${canRead("leads") ? section("خط المبيعات", `<div class="grid g2" style="margin-bottom:16px"><div style="background:var(--paper);border-radius:12px;padding:12px"><div class="sub">قيمة الفرص المفتوحة</div><b>${money(leadsOpen.reduce((a, l) => a + n0(l.value), 0))}</b></div><div style="background:var(--paper);border-radius:12px;padding:12px"><div class="sub">عقود جديدة هذا الشهر</div><b>${newContracts.length} · ${money(newContracts.reduce((a, c) => a + n0(c.value), 0))}</b></div></div>
+      <ul class="list">${stageF.options.map((o) => { const ls = rows("leads").filter((l) => l.stage === o.value); return `<li style="padding:6px 0;border:0"><span class="badge c-${o.color}">${o.label}</span><span class="sub" style="color:#475569">${ls.length} · ${money(ls.reduce((a, l) => a + n0(l.value), 0))}</span></li>`; }).join("")}</ul>`, `<a href="#/m/leads">عرض الكل</a>`) : ""}
+    ${section(ME.role === "employee" ? "مهامي المفتوحة" : "أقرب المهام المفتوحة", urgent.length ? `<ul class="list">${urgent.map((x) => `<li><div style="min-width:0"><div style="font-size:14px;font-weight:500">${esc(x.title)}</div><div class="sub">${esc(titleOf("employees", x.assigneeId))} · ${fdate(x.dueDate)}</div></div><div style="display:flex;gap:4px">${badge(tpF, x.priority)}${badge(tsF, x.status)}</div></li>`).join("")}</ul>` : empty("لا توجد مهام مفتوحة 🎉"), `<a href="#/m/tasks">كل المهام</a>`)}
     ${section("المحتوى القادم", upcoming.length ? `<ul class="list">${upcoming.map((c) => `<li><div><div style="font-size:14px;font-weight:500">${esc(c.title)}</div><div class="sub">${esc(titleOf("clients", c.clientId))} · ${esc(optLabel(platF, c.platform))}</div></div><span class="sub">${fdate(c.publishDate)}</span></li>`).join("")}</ul>` : empty("لا يوجد محتوى مجدول"), `<a href="#/m/content">خطة المحتوى</a>`)}
-    ${section("فواتير متأخرة السداد", overdue.length ? `<ul class="list">${overdue.map((i) => `<li><div><div style="font-size:14px;font-weight:500">${esc(i.number)} · ${esc(titleOf("clients", i.clientId))}</div><div class="sub bad">استحقاق ${fdate(i.dueDate)}</div></div><b>${money(n0(i.total) - n0(i.paidAmount))}</b></li>`).join("")}</ul>` : empty("لا توجد فواتير متأخرة"), `<a href="#/m/invoices?status=overdue">الفواتير</a>`)}
-    ${section("آخر النشاطات", DB.activity.length ? `<ul class="list">${DB.activity.slice(0, 8).map((a) => `<li style="display:block"><div style="font-size:14px"><b>${ACT[a.action] || a.action}</b> ${esc(a.summary)}</div><div class="sub">${new Date(a.at).toLocaleString("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short", timeZone: TZ })}</div></li>`).join("")}</ul>` : empty("لا يوجد نشاط بعد"))}
+    ${canRead("invoices") ? section("فواتير متأخرة السداد", overdue.length ? `<ul class="list">${overdue.map((i) => `<li><div><div style="font-size:14px;font-weight:500">${esc(i.number)} · ${esc(titleOf("clients", i.clientId))}</div><div class="sub bad">استحقاق ${fdate(i.dueDate)}</div></div><b>${money(n0(i.total) - n0(i.paidAmount))}</b></li>`).join("")}</ul>` : empty("لا توجد فواتير متأخرة"), `<a href="#/m/invoices?status=overdue">الفواتير</a>`) : ""}
+    ${["admin", "manager"].includes(ME.role) ? section("آخر النشاطات", DB.activity.length ? `<ul class="list">${DB.activity.slice(0, 8).map((a) => `<li style="display:block"><div style="font-size:14px"><b>${esc(a.userName || "—")}</b> · ${ACT[a.action] || esc(a.action)} ${esc(a.summary)}</div><div class="sub">${new Date(a.createdAt).toLocaleString("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short", timeZone: TZ })}</div></li>`).join("")}</ul>` : empty("لا يوجد نشاط بعد")) : ""}
   </div>`;
 }
 
+// ---------- reports ----------
 // ---------- reports ----------
 function viewReports() {
   const s = financeSeries(12), year = today().slice(0, 4);
@@ -408,32 +407,25 @@ function viewReports() {
   </div>`;
 }
 
-// ---------- settings ----------
+
+// ---------- backup (admin) ----------
 function viewSettings() {
   const total = KEYS.reduce((a, k) => a + rows(k).length, 0);
-  return `<div class="hdr"><h1>الإعدادات والنسخ الاحتياطي</h1></div>
-  <div class="banner">⚠️ هذه النسخة تحفظ البيانات داخل المتصفح على هذا الجهاز فقط. صدّر نسخة احتياطية بانتظام، ولتشارك البيانات بين الموظفين استخدم نسخة السيرفر (Next.js).</div>
-  <div class="grid g2">
-    ${section("النسخ الاحتياطي", `<p class="sub" style="margin-top:0">عدد السجلات الحالية: ${num(total)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" id="exp">⬇️ تصدير نسخة (JSON)</button><label class="btn">⬆️ استيراد نسخة<input type="file" id="imp" accept="application/json" hidden></label></div>`)}
-    ${section("البيانات", `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="demo">إعادة تحميل البيانات التجريبية</button><button class="btn btn-d" id="wipe">مسح كل البيانات والبدء من الصفر</button></div><p class="note">الخياران يحذفان البيانات الحالية — صدّر نسخة أولًا.</p>`)}
-  </div>`;
+  return `<div class="hdr"><h1>النسخ الاحتياطي</h1></div>
+  <div class="grid g2">${section("تصدير نسخة من البيانات", `<p class="sub" style="margin-top:0">عدد السجلات: ${num(total)}. الملف لا يحتوي على باسوردات حسابات العملاء.</p><button class="btn btn-p" id="exp">⬇️ تصدير نسخة (JSON)</button>`)}
+  ${section("قاعدة البيانات", `<p class="sub" style="margin-top:0">البيانات محفوظة على Supabase. Supabase بياخد نسخة احتياطية يومية تلقائيًا في الباقات المدفوعة؛ في الباقة المجانية صدّر نسخة من هنا بانتظام.</p>`)}</div>`;
 }
 function bindSettings() {
-  $("#exp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 1)], { type: "application/json" })); a.download = `tafra-backup-${today()}.json`; a.click(); URL.revokeObjectURL(a.href); };
-  $("#imp").onchange = async (ev) => {
-    const f = ev.target.files[0]; if (!f) return;
-    try { const d = JSON.parse(await f.text()); if (!d.tables || typeof d.seq !== "number") throw 0; if (!confirm("استبدال كل البيانات الحالية بالنسخة المستوردة؟")) return; DB = d; KEYS.forEach((k) => (DB.tables[k] ||= [])); DB.activity ||= []; save(); toast("تم استيراد النسخة"); route(); }
-    catch { toast("ملف غير صالح"); }
-  };
-  $("#demo").onclick = () => { if (confirm("حذف البيانات الحالية وتحميل البيانات التجريبية؟")) { DB = blankDb(); seed(); save(); toast("تم تحميل البيانات التجريبية"); route(); } };
-  $("#wipe").onclick = () => { if (confirm("مسح كل البيانات نهائيًا؟ لا يمكن التراجع.")) { DB = blankDb(); save(); toast("تم المسح"); route(); } };
+  $("#exp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), tables: DB.tables }, null, 1)], { type: "application/json" })); a.download = `tafra-backup-${today()}.json`; a.click(); URL.revokeObjectURL(a.href); };
 }
 
+// ---------- entity view ----------
 // ---------- entity view ----------
 let V = {};
 function cell(f, r) {
   const v = r[f.key];
   switch (f.type) {
+    case "secret": return r.hasPassword ? `<span class="pw"><span>••••••</span>${ME.role === "admin" ? `<button class="mini" data-reveal="${r.id}">إظهار</button>` : ""}</span>` : '<span class="sub">—</span>';
     case "select": return badge(f, v);
     case "relation": return esc(v ? titleOf(f.relation, v) : "—");
     case "money": return `<b style="font-weight:500">${money(v)}</b>`;
@@ -461,12 +453,14 @@ function viewEntity(key, params) {
   params.forEach((v, k) => { if (k !== "status" && field(key, k)) V.filters[k] = v; });
   const sf = field(key, e.statusField);
   return `<div class="hdr"><div style="display:flex;align-items:center;gap:12px"><span class="ico" aria-hidden="true">${e.icon}</span><div><h1>${e.label}</h1><span class="sub" id="count"></span></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${key === "payroll" ? `<div class="card" style="display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;padding-inline-start:12px"><label for="pm" class="sub">مسير شهر</label><input type="month" id="pm" class="input" style="width:auto;padding:4px 8px" value="${thisMonth()}" dir="ltr"><button class="btn" id="gen">توليد الرواتب</button></div>` : ""}
-    <button class="btn" id="csv">⬇️ Excel/CSV</button><button class="btn btn-p" id="add">+ إضافة ${e.singular}</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${key === "payroll" && canWrite(key) ? `<div class="card" style="display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;padding-inline-start:12px"><label for="pm" class="sub">مسير شهر</label><input type="month" id="pm" class="input" style="width:auto;padding:4px 8px" value="${thisMonth()}" dir="ltr"><button class="btn" id="gen">توليد الرواتب</button></div>` : ""}
+    <button class="btn" id="csv">⬇️ Excel/CSV</button>${canWrite(key) && !e.noCreate ? `<button class="btn btn-p" id="add">+ إضافة ${e.singular}</button>` : ""}</div></div>
   <div class="tools"><input type="search" id="q" class="input" style="max-width:300px" placeholder="بحث في ${e.label}…" aria-label="بحث" value="${esc(V.q)}">
     ${sf ? `<select id="st" class="input" style="width:auto" aria-label="${sf.label}" ${V.view === "kanban" ? "hidden" : ""}><option value="">الكل — ${sf.label}</option>${sf.options.map((o) => `<option value="${o.value}" ${V.status === o.value ? "selected" : ""}>${o.label}</option>`).join("")}</select>` : ""}
     <span id="chips"></span>
     ${e.kanban ? `<div class="seg" role="tablist"><button role="tab" data-v="kanban" class="${V.view === "kanban" ? "on" : ""}">لوحة</button><button role="tab" data-v="table" class="${V.view === "table" ? "on" : ""}">جدول</button></div>` : ""}</div>
+  ${key === "users" ? `<div class="banner">لإضافة مستخدم جديد: من لوحة Supabase ← Authentication ← Users ← <b>Invite user</b> واكتب إيميله. هيظهر هنا «غير مفعّل» — افتحه، اختار دوره واربطه بملف الموظف وفعّله.</div>` : ""}
+  ${key === "client_accounts" ? `<div class="banner">🔒 الباسوردات متشفرة في قاعدة البيانات ومحدش يقدر يشوفها غير مدير النظام، وكل مرة تتعرض بتتسجل في سجل النشاط.</div>` : ""}
   <div id="body"></div>`;
 }
 function renderEntityBody() {
@@ -476,11 +470,11 @@ function renderEntityBody() {
   const body = $("#body");
   if (V.view === "kanban") {
     const sf = field(V.key, e.statusField), meta = lf.filter((f) => f.key !== e.titleField && f.key !== sf.key).slice(0, 3);
-    body.innerHTML = `<div class="kb">${sf.options.map((o) => { const items = list.filter((r) => r[sf.key] === o.value); return `<section class="col" data-col="${o.value}" aria-label="${o.label}"><header><b><i class="dot d-${o.color || "slate"}"></i>${o.label} <span class="sub">${items.length}</span></b>${V.key === "leads" ? `<span class="sub">${money(items.reduce((a, r) => a + n0(r.value), 0))}</span>` : ""}</header><div class="cards">${items.map((r) => `<article class="kc" draggable="true" tabindex="0" data-id="${r.id}"><p>${esc(r[e.titleField] ?? "#" + r.id)}</p><div class="m">${meta.filter((f) => r[f.key] !== null && r[f.key] !== undefined && r[f.key] !== "").map((f) => `<span>${cell(f, r)}</span>`).join("")}</div><select class="input" data-move="${r.id}" aria-label="نقل إلى" style="padding:4px;font-size:12px">${sf.options.map((x) => `<option value="${x.value}" ${x.value === o.value ? "selected" : ""}>${x.label}</option>`).join("")}</select></article>`).join("")}</div></section>`; }).join("")}</div>`;
+    body.innerHTML = `<div class="kb">${sf.options.map((o) => { const items = list.filter((r) => r[sf.key] === o.value); return `<section class="col" data-col="${o.value}" aria-label="${o.label}"><header><b><i class="dot d-${o.color || "slate"}"></i>${o.label} <span class="sub">${items.length}</span></b>${V.key === "leads" ? `<span class="sub">${money(items.reduce((a, r) => a + n0(r.value), 0))}</span>` : ""}</header><div class="cards">${items.map((r) => `<article class="kc" draggable="${canWrite(V.key)}" tabindex="0" data-id="${r.id}"><p>${esc(r[e.titleField] ?? "#" + r.id)}</p><div class="m">${meta.filter((f) => r[f.key] !== null && r[f.key] !== undefined && r[f.key] !== "").map((f) => `<span>${cell(f, r)}</span>`).join("")}</div>${canWrite(V.key) ? "" : "<!--"}<select class="input" data-move="${r.id}" aria-label="نقل إلى" style="padding:4px;font-size:12px">${sf.options.map((x) => `<option value="${x.value}" ${x.value === o.value ? "selected" : ""}>${x.label}</option>`).join("")}</select>${canWrite(V.key) ? "" : "-->"}</article>`).join("")}</div></section>`; }).join("")}</div>`;
     let dragged = null;
     body.querySelectorAll(".kc").forEach((c) => { c.ondragstart = () => (dragged = +c.dataset.id); c.onclick = (ev) => { if (ev.target.tagName !== "SELECT") openForm(+c.dataset.id); }; c.onkeydown = (ev) => ev.key === "Enter" && openForm(+c.dataset.id); });
     body.querySelectorAll("[data-move]").forEach((s) => (s.onchange = () => move(+s.dataset.move, s.value)));
-    body.querySelectorAll(".col").forEach((col) => { col.ondragover = (ev) => { ev.preventDefault(); col.classList.add("over"); }; col.ondragleave = () => col.classList.remove("over"); col.ondrop = () => { col.classList.remove("over"); if (dragged) move(dragged, col.dataset.col); dragged = null; }; });
+    body.querySelectorAll(".col").forEach((col) => { col.ondragover = (ev) => { if (!canWrite(V.key)) return; ev.preventDefault(); col.classList.add("over"); }; col.ondragleave = () => col.classList.remove("over"); col.ondrop = () => { col.classList.remove("over"); if (dragged) move(dragged, col.dataset.col); dragged = null; }; });
     return;
   }
   const per = 25, pages = Math.max(1, Math.ceil(list.length / per)); V.page = Math.min(V.page, pages);
@@ -489,49 +483,68 @@ function renderEntityBody() {
     ${page.length && moneyCols.length ? `<tfoot><tr>${lf.map((f, i) => `<td>${f.type === "money" ? money(list.reduce((a, r) => a + n0(r[f.key]), 0)) : i === 0 ? "الإجمالي" : ""}</td>`).join("")}</tr></tfoot>` : ""}</table></div>
     ${!list.length ? empty(V.q || V.status ? "لا توجد نتائج مطابقة" : `لا يوجد ${e.label} بعد`) : ""}
     ${pages > 1 ? `<div class="pager"><span class="sub">صفحة ${V.page} من ${pages}</span><div style="display:flex;gap:8px"><button class="btn" id="prev" ${V.page <= 1 ? "disabled" : ""}>السابق</button><button class="btn" id="next" ${V.page >= pages ? "disabled" : ""}>التالي</button></div></div>` : ""}</div>`;
-  body.querySelectorAll("tbody tr").forEach((tr) => { tr.onclick = () => openForm(+tr.dataset.id); tr.onkeydown = (ev) => ev.key === "Enter" && openForm(+tr.dataset.id); });
+  body.querySelectorAll("[data-reveal]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); reveal(b); }));
+  body.querySelectorAll("tbody tr").forEach((tr) => { tr.onclick = (ev) => { if (!ev.target.closest(".pw")) openForm(+tr.dataset.id); }; tr.onkeydown = (ev) => ev.key === "Enter" && openForm(+tr.dataset.id); });
   if ($("#prev")) { $("#prev").onclick = () => { V.page--; renderEntityBody(); }; $("#next").onclick = () => { V.page++; renderEntityBody(); }; }
 }
-function move(id, to) {
+async function move(id, to) {
   const e = ENTITIES[V.key], r = byId(V.key, id);
-  if (!r || r[e.statusField] === to) return;
-  updateRec(V.key, id, { [e.statusField]: to }); toast("تم التحديث"); renderEntityBody();
+  if (!r || r[e.statusField] === to || !canWrite(V.key)) return;
+  const prev = r[e.statusField]; r[e.statusField] = to; renderEntityBody();
+  try { await updateRec(V.key, id, { [e.statusField]: to }); toast("تم التحديث"); }
+  catch (err) { r[e.statusField] = prev; toast(errMsg(err)); }
+  renderEntityBody();
 }
 function bindEntity() {
   let t; $("#q").oninput = (ev) => { clearTimeout(t); t = setTimeout(() => { V.q = ev.target.value; V.page = 1; renderEntityBody(); }, 200); };
   if ($("#st")) $("#st").onchange = (ev) => { V.status = ev.target.value; V.page = 1; renderEntityBody(); };
   document.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { V.view = b.dataset.v; route(); }));
   $("#chips").onclick = (ev) => { const k = ev.target.dataset?.chip; if (k) { delete V.filters[k]; history.replaceState(null, "", `#/m/${V.key}`); renderEntityBody(); } };
-  $("#add").onclick = () => openForm(null);
+  if ($("#add")) $("#add").onclick = () => openForm(null);
   $("#csv").onclick = exportCsv;
-  if ($("#gen")) $("#gen").onclick = () => { const m = $("#pm").value; if (!/^\d{4}-\d{2}$/.test(m)) return toast("اختر الشهر"); const r = generatePayroll(m); toast(`تم إنشاء ${r.created} مسير راتب (${r.skipped} موجود مسبقًا)`); renderEntityBody(); };
+  if ($("#gen")) $("#gen").onclick = async () => { const m = $("#pm").value; if (!/^\d{4}-\d{2}$/.test(m)) return toast("اختر الشهر"); try { const r = await generatePayroll(m); toast(`تم إنشاء ${r.created} مسير راتب (${r.skipped} موجود مسبقًا)`); } catch (err) { toast(errMsg(err)); } renderEntityBody(); };
   renderEntityBody();
 }
 function exportCsv() {
-  const e = ENTITIES[V.key], fs = e.fields;
+  const e = ENTITIES[V.key], fs = e.fields.filter((f) => f.type !== "secret");
   const val = (f, r) => { const v = r[f.key]; if (f.type === "relation") return v ? titleOf(f.relation, v) : ""; if (f.type === "select") return v ? optLabel(f, v) : ""; return v ?? ""; };
   const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
   const csv = "﻿" + [fs.map((f) => q(f.label)).join(","), ...filtered().map((r) => fs.map((f) => q(val(f, r))).join(","))].join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = `${e.label}-${today()}.csv`; a.click(); URL.revokeObjectURL(a.href);
 }
 
+
+async function reveal(btn) {
+  const wrap = btn.closest(".pw"), id = +btn.dataset.reveal;
+  btn.disabled = true;
+  const { data, error } = await SB.rpc("reveal_account_password", { p_id: id });
+  if (error) { btn.disabled = false; return toast(errMsg(error)); }
+  wrap.innerHTML = `<code>${esc(data ?? "")}</code><button class="mini" data-copy>نسخ</button>`;
+  wrap.querySelector("[data-copy]").onclick = async (ev) => { ev.stopPropagation(); try { await navigator.clipboard.writeText(data ?? ""); toast("تم النسخ"); } catch { toast("تعذر النسخ"); } };
+  setTimeout(() => { if (wrap.isConnected) { wrap.innerHTML = `<span>••••••</span><button class="mini" data-reveal="${id}">إظهار</button>`; wrap.querySelector("[data-reveal]").onclick = (ev) => { ev.stopPropagation(); reveal(wrap.querySelector("[data-reveal]")); }; } }, 20000);
+}
+
 // ---------- form ----------
 function inputFor(f, v) {
   const id = `f-${f.key}`, s = v === null || v === undefined ? "" : esc(v), ro = f.readOnly ? "disabled" : "";
   switch (f.type) {
+    case "secret": return `<input id="${id}" name="${f.key}" type="password" autocomplete="new-password" dir="ltr" class="input" placeholder="${V.editingHas ? "اتركه فارغًا للإبقاء على الباسورد الحالي" : "اكتب الباسورد"}">`;
     case "textarea": return `<textarea id="${id}" name="${f.key}" rows="3" class="input">${s}</textarea>`;
     case "select": return `<select id="${id}" name="${f.key}" class="input">${f.required ? "" : '<option value="">—</option>'}${f.options.map((o) => `<option value="${o.value}" ${o.value === v ? "selected" : ""}>${o.label}</option>`).join("")}</select>`;
     case "relation": { const opts = [...rows(f.relation)].filter((r) => f.relation !== "employees" || r.status !== "terminated" || r.id === v).sort((a, b) => String(a[ENTITIES[f.relation].titleField]).localeCompare(String(b[ENTITIES[f.relation].titleField]), "ar"));
       return `<select id="${id}" name="${f.key}" class="input"><option value="">— اختر —</option>${opts.map((r) => `<option value="${r.id}" ${r.id === v ? "selected" : ""}>${esc(r[ENTITIES[f.relation].titleField] ?? "#" + r.id)}</option>`).join("")}</select>`; }
     case "boolean": return `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="${id}" name="${f.key}" ${v ? "checked" : ""}> ${f.label}</label>`;
     case "money": case "number": case "percent": return `<input id="${id}" name="${f.key}" type="number" step="any" inputmode="decimal" ${f.min !== undefined ? `min="${f.min}"` : ""} ${f.max !== undefined ? `max="${f.max}"` : ""} dir="ltr" class="input" style="text-align:left" value="${s}" ${ro}>`;
-    case "date": case "month": case "email": return `<input id="${id}" name="${f.key}" type="${f.type}" class="input" value="${s}" ${f.type === "email" ? 'dir="ltr"' : ""}>`;
+    case "date": case "month": return `<input id="${id}" name="${f.key}" type="${f.type}" class="input" value="${s}">`;
+    case "email": return `<input id="${id}" name="${f.key}" type="email" dir="ltr" class="input" value="${s}" ${ro}>`;
     case "phone": return `<input id="${id}" name="${f.key}" type="tel" dir="ltr" class="input" value="${s}">`;
     default: return `<input id="${id}" name="${f.key}" type="text" class="input" value="${s}">`;
   }
 }
 function openForm(id) {
-  const key = V.key, e = ENTITIES[key], row = id ? byId(key, id) : null;
+  const key = V.key, e = ENTITIES[key], row = id ? byId(key, id) : null, writable = canWrite(key);
+  if (!row && (!writable || e.noCreate)) return;
+  V.editingHas = !!row?.hasPassword;
   const vals = row ? { ...row } : {};
   if (!row) for (const f of e.fields) {
     if (f.default !== undefined) vals[f.key] = f.default;
@@ -539,50 +552,136 @@ function openForm(id) {
     if (f.type === "month") vals[f.key] = thisMonth();
     if (V.filters[f.key]) vals[f.key] = f.type === "relation" ? +V.filters[f.key] : V.filters[f.key];
   }
-  const tip = { contracts: "💡 عند تفعيل العقد (ساري) تُحسب عمولة موظف المبيعات تلقائيًا حسب نسبته.", payments: "💡 يتم تحديث المدفوع وحالة الفاتورة تلقائيًا.", payroll: "💡 صافي الراتب يُحسب تلقائيًا، وعند «تم الصرف» تتحول العمولات المعتمدة للشهر إلى مصروفة.", invoices: "💡 الإجمالي = المبلغ + الضريبة، والمدفوع يُحسب من التحصيلات." }[key];
+  const tip = { contracts: "💡 عند تفعيل العقد (ساري) تُحسب عمولة موظف المبيعات تلقائيًا حسب نسبته.", payments: "💡 يتم تحديث المدفوع وحالة الفاتورة تلقائيًا.", payroll: "💡 صافي الراتب يُحسب تلقائيًا، وعند «تم الصرف» تتحول العمولات المعتمدة للشهر إلى مصروفة.", invoices: "💡 الإجمالي = المبلغ + الضريبة، والمدفوع يُحسب من التحصيلات.", client_accounts: "🔒 الباسورد بيتشفر قبل ما يتحفظ، ومحدش يقدر يعرضه غير مدير النظام." }[key];
+  const fields = e.fields.filter((f) => !(f.readOnly && !row) && !(f.type === "secret" && !writable));
   const root = $("#modal-root"), prevFocus = document.activeElement;
   root.innerHTML = `<div class="modal"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ft">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><h2 id="ft" style="font-size:18px">${row ? `تعديل ${e.singular}` : `إضافة ${e.singular}`}</h2><button class="btn" style="border:0;font-size:18px" id="x" aria-label="إغلاق">✕</button></div>
-    <form id="frm" novalidate><div class="fg">${e.fields.filter((f) => !(f.readOnly && !row)).map((f) => `<div class="${f.type === "textarea" ? "wide" : ""}">${f.type !== "boolean" ? `<label class="l" for="f-${f.key}">${f.label} ${f.required ? '<span class="br">*</span>' : ""} ${f.readOnly ? '<span class="sub">(تلقائي)</span>' : ""}</label>` : ""}${inputFor(f, vals[f.key])}<div class="err" id="e-${f.key}"></div></div>`).join("")}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><h2 id="ft" style="font-size:18px">${row ? (writable ? `تعديل ${e.singular}` : `تفاصيل ${e.singular}`) : `إضافة ${e.singular}`}</h2><button class="btn" style="border:0;font-size:18px" id="x" aria-label="إغلاق">✕</button></div>
+    <form id="frm" novalidate><fieldset ${writable ? "" : "disabled"} style="border:0;padding:0;margin:0"><div class="fg">${fields.map((f) => `<div class="${f.type === "textarea" ? "wide" : ""}">${f.type !== "boolean" ? `<label class="l" for="f-${f.key}">${f.label} ${f.required ? '<span class="br">*</span>' : ""} ${f.readOnly ? '<span class="sub">(تلقائي)</span>' : ""}</label>` : ""}${inputFor(f, vals[f.key])}<div class="err" id="e-${f.key}"></div></div>`).join("")}</div></fieldset>
     <p class="err" id="gerr" style="font-size:14px"></p>${tip ? `<p class="note">${tip}</p>` : ""}
-    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:24px">${row ? '<button type="button" class="btn btn-d" id="del">حذف</button>' : "<span></span>"}<div style="display:flex;gap:8px"><button type="button" class="btn" id="cancel">إلغاء</button><button class="btn btn-p">حفظ</button></div></div></form></div></div>`;
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:24px">${row && writable && key !== "users" ? '<button type="button" class="btn btn-d" id="del">حذف</button>' : "<span></span>"}<div style="display:flex;gap:8px"><button type="button" class="btn" id="cancel">إغلاق</button>${writable ? '<button class="btn btn-p" id="save">حفظ</button>' : ""}</div></div></form></div></div>`;
   const close = () => { root.innerHTML = ""; document.removeEventListener("keydown", onEsc); prevFocus?.focus?.(); };
   const onEsc = (ev) => ev.key === "Escape" && close();
   document.addEventListener("keydown", onEsc);
   $(".modal").onmousedown = (ev) => ev.target.classList.contains("modal") && close();
   $("#x").onclick = close; $("#cancel").onclick = close;
-  $("#frm input, #frm select, #frm textarea")?.focus();
-  $("#frm").onsubmit = (ev) => {
+  $("#frm input:not([disabled]), #frm select, #frm textarea")?.focus();
+  const busy = (b) => { ["#save", "#del"].forEach((s) => { if ($(s)) $(s).disabled = b; }); if ($("#save")) $("#save").textContent = b ? "جاري الحفظ…" : "حفظ"; };
+  $("#frm").onsubmit = async (ev) => {
     ev.preventDefault();
+    if (!writable) return;
     const input = { id: row?.id };
     for (const f of e.fields) { if (f.readOnly) continue; const el = $(`[name="${f.key}"]`); if (el) input[f.key] = f.type === "boolean" ? el.checked : el.value; }
     const { data, errors } = validate(key, input);
+    const pwEl = $('[name="password"]');
+    if (key === "client_accounts" && pwEl?.value) data.password = pwEl.value;
     e.fields.forEach((f) => { const d = $(`#e-${f.key}`), el = $(`[name="${f.key}"]`); if (d) d.textContent = errors[f.key] || ""; el?.setAttribute("aria-invalid", errors[f.key] ? "true" : "false"); });
     if (Object.keys(errors).length) { $("#gerr").textContent = "راجع الحقول المظللة"; return; }
-    row ? updateRec(key, row.id, data) : createRec(key, data);
-    close(); toast(row ? "تم حفظ التعديلات" : `تمت إضافة ${e.singular}`); renderEntityBody();
+    busy(true); $("#gerr").textContent = "";
+    try { row ? await updateRec(key, row.id, data) : await createRec(key, data); close(); toast(row ? "تم حفظ التعديلات" : `تمت إضافة ${e.singular}`); renderEntityBody(); }
+    catch (err) { busy(false); $("#gerr").textContent = errMsg(err); }
   };
-  if (row) $("#del").onclick = () => { if (!confirm(`حذف ${e.singular} نهائيًا؟`)) return; const err = deleteRec(key, row.id); if (err) { $("#gerr").textContent = err; return; } close(); toast("تم الحذف"); renderEntityBody(); };
+  if ($("#del")) $("#del").onclick = async () => {
+    if (!confirm(`حذف ${e.singular} نهائيًا؟`)) return;
+    busy(true); const err = await deleteRec(key, row.id);
+    if (err) { busy(false); $("#gerr").textContent = err; return; }
+    close(); toast("تم الحذف"); renderEntityBody();
+  };
 }
 
-// ---------- router ----------
+// ---------- auth screens ----------
+function authShell(inner) {
+  $("#app").hidden = true; $("#mtop").hidden = true;
+  $("#auth-root").innerHTML = `<div class="auth"><section class="art"><div style="display:flex;gap:12px;align-items:center">${LOGO}<b>TAFRA</b></div><div><p style="color:var(--brand);font-weight:600">Company OS</p><h1>شركتك كلها<br>في مكان واحد.</h1><p>العملاء، المبيعات، العقود، المشروعات، المحتوى، الحملات، الحسابات والرواتب.</p></div><small style="color:#ffffff66">TAFRA – Marketing & Advertising</small></section><section class="f">${inner}</section></div>`;
+}
+function showLogin(msg, ok) {
+  authShell(`<form id="lf" novalidate><div><h2 style="font-size:24px">تسجيل الدخول</h2><p class="sub">ادخل ببيانات حسابك في النظام</p></div>
+    <div><label class="l" for="em">البريد الإلكتروني</label><input id="em" type="email" class="input" dir="ltr" autocomplete="username" required></div>
+    <div><label class="l" for="pw">كلمة المرور</label><input id="pw" type="password" class="input" dir="ltr" autocomplete="current-password" required></div>
+    ${msg ? `<p class="msg ${ok ? "ok" : "e"}" role="alert">${esc(msg)}</p>` : ""}
+    <button class="btn btn-p" style="padding:12px" id="lb">دخول</button>
+    <button type="button" class="link" id="forgot">نسيت كلمة المرور؟</button></form>`);
+  $("#em").focus();
+  $("#lf").onsubmit = async (ev) => {
+    ev.preventDefault(); $("#lb").disabled = true; $("#lb").textContent = "جاري الدخول…";
+    const { error } = await SB.auth.signInWithPassword({ email: $("#em").value.trim(), password: $("#pw").value });
+    if (error) showLogin(/Invalid login/i.test(error.message) ? "البريد أو كلمة المرور غير صحيحة" : errMsg(error));
+  };
+  $("#forgot").onclick = async () => {
+    const email = $("#em").value.trim();
+    if (!email) return showLogin("اكتب بريدك الإلكتروني الأول ثم اضغط «نسيت كلمة المرور»");
+    const { error } = await SB.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    showLogin(error ? errMsg(error) : "لو البريد مسجل، هيوصلك لينك لتغيير كلمة المرور.", !error);
+  };
+}
+function showSetPassword(first) {
+  authShell(`<form id="sp" novalidate><div><h2 style="font-size:24px">${first ? "أهلًا بيك 👋 اختار كلمة مرور" : "تغيير كلمة المرور"}</h2><p class="sub">8 أحرف على الأقل</p></div>
+    <div><label class="l" for="p1">كلمة المرور الجديدة</label><input id="p1" type="password" class="input" dir="ltr" autocomplete="new-password"></div>
+    <div><label class="l" for="p2">تأكيد كلمة المرور</label><input id="p2" type="password" class="input" dir="ltr" autocomplete="new-password"></div>
+    <p class="msg e" id="spe" role="alert" hidden></p><button class="btn btn-p" style="padding:12px" id="sb">حفظ والدخول</button></form>`);
+  $("#p1").focus();
+  $("#sp").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const p1 = $("#p1").value, p2 = $("#p2").value, e = $("#spe");
+    if (p1.length < 8) { e.hidden = false; e.textContent = "كلمة المرور لازم تكون 8 أحرف على الأقل"; return; }
+    if (p1 !== p2) { e.hidden = false; e.textContent = "كلمتا المرور غير متطابقتين"; return; }
+    $("#sb").disabled = true;
+    const { error } = await SB.auth.updateUser({ password: p1 });
+    if (error) { $("#sb").disabled = false; e.hidden = false; e.textContent = errMsg(error); return; }
+    needsPassword = false; start();
+  };
+}
+function showPending(email) {
+  authShell(`<div style="max-width:380px;text-align:center"><p style="font-size:40px">⏳</p><h2>حسابك بانتظار التفعيل</h2><p class="sub">تم تسجيل ${esc(email)}. اطلب من مدير النظام يفعّل حسابك ويحدد صلاحياتك.</p><button class="btn" id="lo">تسجيل الخروج</button></div>`);
+  $("#lo").onclick = () => SB.auth.signOut();
+}
+
+// ---------- boot / router ----------
+let needsPassword = AUTH_TYPE === "invite" || AUTH_TYPE === "recovery";
+let booted = false, starting = false;
+async function start() {
+  if (starting) return; starting = true;
+  try { await boot(); } finally { starting = false; }
+}
+async function boot() {
+  const { data: { session } } = await SB.auth.getSession();
+  if (!session) { ME = null; return showLogin(AUTH_ERROR ? "اللينك منتهي أو غير صالح — اطلب دعوة جديدة أو استخدم «نسيت كلمة المرور»" : null); }
+  if (needsPassword) return showSetPassword(AUTH_TYPE === "invite");
+  const { data: prof, error } = await SB.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  if (error) return showLogin(errMsg(error));
+  if (!prof || !prof.active) return showPending(session.user.email);
+  ME = prof;
+  KEYS = Object.keys(ENTITIES);
+  authShell(`<p class="sub">جاري تحميل البيانات…</p>`);
+  try { await loadAll(); } catch (e) { return showLogin(errMsg(e)); }
+  $("#auth-root").innerHTML = ""; $("#app").hidden = false; $("#mtop").hidden = false;
+  $("#who").innerHTML = `<b style="color:#fff;font-size:14px">${esc(ME.name)}</b><br>${ROLE_LABEL[ME.role]}<br><button class="link" id="refresh" style="color:#ffffffb3">↻ تحديث البيانات</button> · <button class="link" id="logout">تسجيل الخروج</button>`;
+  $("#logout").onclick = () => SB.auth.signOut();
+  $("#refresh").onclick = async () => { await loadAll(); route(); toast("تم التحديث"); };
+  if (location.hash.includes("access_token")) history.replaceState(null, "", location.pathname);
+  booted = true; route();
+}
 function route() {
+  if (!ME) return;
   const h = location.hash.slice(1) || "/", [path, qs] = h.split("?"), params = new URLSearchParams(qs || "");
   renderNav(); $("#side").classList.remove("open"); $(".shade")?.remove();
   $("#modal-root").innerHTML = "";
   const main = $("#main");
   const m = path.match(/^\/m\/(\w+)$/);
-  if (m && ENTITIES[m[1]]) { main.innerHTML = viewEntity(m[1], params); bindEntity(); document.title = `${ENTITIES[m[1]].label} · TAFRA OS`; }
-  else if (path === "/reports") { main.innerHTML = viewReports(); document.title = "التقارير · TAFRA OS"; }
-  else if (path === "/settings") { main.innerHTML = viewSettings(); bindSettings(); document.title = "الإعدادات · TAFRA OS"; }
+  if (m && ENTITIES[m[1]] && canRead(m[1])) { main.innerHTML = viewEntity(m[1], params); bindEntity(); document.title = `${ENTITIES[m[1]].label} · TAFRA OS`; }
+  else if (path === "/reports" && isFinance()) { main.innerHTML = viewReports(); document.title = "التقارير · TAFRA OS"; }
+  else if (path === "/settings" && ME.role === "admin") { main.innerHTML = viewSettings(); bindSettings(); document.title = "النسخ الاحتياطي · TAFRA OS"; }
   else { V = {}; main.innerHTML = viewDashboard(); document.title = "TAFRA Company OS"; }
   window.scrollTo(0, 0);
 }
 $("#logo").innerHTML = LOGO; $("#logo-m").innerHTML = LOGO.replace(/36/g, "28");
 $("#menu").onclick = () => { const s = $("#side"); s.classList.toggle("open"); if (s.classList.contains("open")) { const d = document.createElement("div"); d.className = "shade"; d.onclick = () => { s.classList.remove("open"); d.remove(); }; document.body.append(d); } else $(".shade")?.remove(); };
-window.addEventListener("hashchange", () => { if (location.hash.startsWith(`#/m/${V.key}`) && !location.hash.includes("?") && $("#body")) return; route(); });
-window.addEventListener("storage", (ev) => { if (ev.key === STORE_KEY) { load(); route(); } });
-load(); route();
-</script>
-</body>
-</html>
+window.addEventListener("hashchange", () => { if (!booted) return; if (V.key && location.hash.startsWith(`#/m/${V.key}`) && !location.hash.includes("?") && $("#body")) return; route(); });
+// refresh data when coming back to the tab (other people may have changed things)
+window.addEventListener("focus", async () => { if (booted && ME && Date.now() - lastLoad > 30000 && !$("#modal-root").innerHTML) { try { await loadAll(); if ($("#body")) renderEntityBody(); else route(); } catch {} } });
+SB.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") { needsPassword = true; showSetPassword(false); }
+  else if (event === "SIGNED_OUT") { ME = null; booted = false; DB = { tables: {}, activity: [] }; showLogin("تم تسجيل الخروج", true); }
+  else if (event === "SIGNED_IN" && !booted && !needsPassword) setTimeout(start, 0);
+});
+start();
